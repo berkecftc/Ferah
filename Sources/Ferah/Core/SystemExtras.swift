@@ -1,5 +1,6 @@
 import Foundation
 import Darwin
+import IOKit
 
 // MARK: - CPU temperature (Apple Silicon HID sensors)
 
@@ -44,8 +45,14 @@ enum TempSensors {
     private static let copyEvent = sym("IOHIDServiceClientCopyEvent", CopyEvent.self)
     private static let getFloat = sym("IOHIDEventGetFloatValue", GetFloat.self)
 
-    /// Hottest CPU die sensor in °C, or nil when the sensors are unavailable.
+    /// CPU temperature in °C: the average of the performance-core sensors in the SMC (the same
+    /// source most Mac monitors use), falling back to the SoC's HID sensors.
     static func cpuTemperature() -> Double? {
+        SMC.shared?.cpuTemperature() ?? hidTemperature()
+    }
+
+    /// Hottest CPU die sensor from the HID event system.
+    private static func hidTemperature() -> Double? {
         guard let sensors, let copyEvent, let getFloat else { return nil }
         let kTemperature: Int64 = 15
         func read(_ indices: [Int]) -> [Double] {
@@ -153,4 +160,84 @@ enum SpeedTest {
     static func format(_ bps: Double) -> String {
         bps >= 1_000_000_000 ? String(format: "%.1f Gb/sn", bps / 1e9) : String(format: "%.0f Mb/sn", bps / 1e6)
     }
+}
+
+// MARK: - SMC
+
+/// Minimal reader for the System Management Controller's float temperature keys.
+final class SMC: @unchecked Sendable {
+    static let shared = SMC()
+
+    private struct Param {
+        var key: UInt32 = 0
+        var vers = (UInt8(0), UInt8(0), UInt8(0), UInt8(0), UInt16(0))
+        var pLimit = (UInt16(0), UInt16(0), UInt32(0), UInt32(0), UInt32(0))
+        // Explicit padding: a Swift tuple is not padded to its alignment like the C struct is.
+        var keyInfo = (size: UInt32(0), type: UInt32(0), attributes: UInt8(0), p1: UInt8(0), p2: UInt8(0), p3: UInt8(0))
+        var result: UInt8 = 0, status: UInt8 = 0, command: UInt8 = 0
+        var data32: UInt32 = 0
+        var bytes: (UInt64, UInt64, UInt64, UInt64) = (0, 0, 0, 0)
+    }
+
+    private let connection: io_connect_t
+    private let lock = NSLock()
+    private let keys: [UInt32]
+
+    private init?() {
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSMC"))
+        guard service != 0 else { return nil }
+        defer { IOObjectRelease(service) }
+        var conn: io_connect_t = 0
+        guard IOServiceOpen(service, mach_task_self_, 0, &conn) == KERN_SUCCESS else { return nil }
+        connection = conn
+        keys = Self.performanceCoreKeys().map(Self.fourCC)
+        guard MemoryLayout<Param>.stride == 80 else { return nil }
+    }
+
+    deinit { IOServiceClose(connection) }
+
+    /// Performance-core sensor keys differ between chip generations.
+    private static func performanceCoreKeys() -> [String] {
+        var size = 0
+        sysctlbyname("machdep.cpu.brand_string", nil, &size, nil, 0)
+        var buf = [CChar](repeating: 0, count: max(size, 1))
+        sysctlbyname("machdep.cpu.brand_string", &buf, &size, nil, 0)
+        let brand = String(cString: buf)
+        if brand.contains("Apple M1") { return ["Tp01", "Tp05", "Tp0D", "Tp0H", "Tp0L", "Tp0P", "Tp0X", "Tp0b"] }
+        if brand.contains("Apple M2") { return ["Tp01", "Tp05", "Tp09", "Tp0D", "Tp0X", "Tp0b", "Tp0f", "Tp0j"] }
+        if brand.contains("Apple") { return ["Tp01", "Tp05", "Tp09", "Tp0D", "Tp0V", "Tp0Y", "Tp0b", "Tp0e"] }
+        return ["TC0P", "TC0D", "TC0E", "TC0F"] // Intel
+    }
+
+    func cpuTemperature() -> Double? {
+        lock.lock(); defer { lock.unlock() }
+        let values = keys.compactMap(read).filter { $0 > 5 && $0 < 130 }
+        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+    }
+
+    private func call(_ input: inout Param) -> Param? {
+        var output = Param()
+        var size = MemoryLayout<Param>.stride
+        let r = IOConnectCallStructMethod(connection, 2, &input, MemoryLayout<Param>.stride, &output, &size)
+        return r == KERN_SUCCESS && output.result == 0 ? output : nil
+    }
+
+    private func read(_ key: UInt32) -> Double? {
+        var info = Param(); info.key = key; info.command = 9
+        guard let i = call(&info), i.keyInfo.size > 0 else { return nil }
+        var input = Param(); input.key = key; input.keyInfo.size = i.keyInfo.size; input.command = 5
+        guard let out = call(&input) else { return nil }
+        var raw = out.bytes.0
+        switch i.keyInfo.type {
+        case Self.fourCC("flt "):
+            return Double(withUnsafeBytes(of: &raw) { $0.load(as: Float.self) })
+        case Self.fourCC("sp78"):
+            let b = withUnsafeBytes(of: &raw) { [$0[0], $0[1]] }
+            return Double(Int16(bitPattern: UInt16(b[0]) << 8 | UInt16(b[1]))) / 256
+        default:
+            return nil
+        }
+    }
+
+    private static func fourCC(_ s: String) -> UInt32 { s.utf8.reduce(0) { $0 << 8 | UInt32($1) } }
 }
