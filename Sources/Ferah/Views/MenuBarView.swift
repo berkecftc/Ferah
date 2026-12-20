@@ -46,8 +46,7 @@ struct MenuBarView: View {
         .frame(width: 420)
         .background(MenuBackground())
         .foregroundStyle(.white)
-        .onAppear { monitor.start() }
-        .onDisappear { monitor.stop() }
+        .onWindowVisibility { visible in visible ? monitor.start() : monitor.stop() }
     }
 
     // MARK: Header

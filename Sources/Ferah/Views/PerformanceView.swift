@@ -85,8 +85,7 @@ struct PerformanceResults: View {
                 GhostButton(title: "Yenile", icon: "arrow.clockwise") { Task { await engine.refreshProcesses() } }
             }
         }
-        .onAppear { monitor.start() }
-        .onDisappear { monitor.stop() }
+        .onWindowVisibility { visible in visible ? monitor.start() : monitor.stop() }
     }
 
     private func gauge(_ title: String, value: Double, detail: String, spark: [Double]?) -> some View {

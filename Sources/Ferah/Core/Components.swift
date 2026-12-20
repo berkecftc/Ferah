@@ -553,3 +553,56 @@ extension View {
         }
     }
 }
+
+// MARK: - Window visibility
+
+/// Reports whether the hosting window is actually on screen. A menu bar panel's SwiftUI content
+/// stays alive after the panel closes, so onAppear/onDisappear cannot be used to pause work.
+struct WindowVisibilityReader: NSViewRepresentable {
+    var onChange: (Bool) -> Void
+
+    func makeNSView(context: Context) -> VisibilityView { VisibilityView(onChange: onChange) }
+    func updateNSView(_ view: VisibilityView, context: Context) { view.onChange = onChange }
+
+    final class VisibilityView: NSView {
+        var onChange: (Bool) -> Void
+        private var observer: NSObjectProtocol?
+        private var visible = false
+
+        init(onChange: @escaping (Bool) -> Void) {
+            self.onChange = onChange
+            super.init(frame: .zero)
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let observer { NotificationCenter.default.removeObserver(observer) }
+            observer = nil
+            guard let window else { report(false); return }
+            observer = NotificationCenter.default.addObserver(
+                forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.update() }
+            }
+            update()
+        }
+
+        private func update() { report(window?.occlusionState.contains(.visible) ?? false) }
+
+        private func report(_ now: Bool) {
+            guard now != visible else { return }
+            visible = now
+            onChange(now)
+        }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
+}
+
+extension View {
+    /// Calls `perform` with true when the window comes on screen and false when it leaves.
+    func onWindowVisibility(_ perform: @escaping (Bool) -> Void) -> some View {
+        background(WindowVisibilityReader(onChange: perform))
+    }
+}

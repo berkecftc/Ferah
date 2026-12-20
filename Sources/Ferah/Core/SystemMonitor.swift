@@ -40,7 +40,6 @@ final class SystemMonitor: ObservableObject {
     @Published private(set) var downHistory: [Double] = Array(repeating: 0, count: 40)
     @Published private(set) var upHistory: [Double] = Array(repeating: 0, count: 40)
     @Published private(set) var ipAddress: String = "—"
-    @Published private(set) var topProcesses: [ProcessUsage] = []
     @Published private(set) var trashSize: Int64?
     @Published private(set) var uptime: TimeInterval = 0
     @Published private(set) var pressurePercent: Double = 0
@@ -86,13 +85,13 @@ final class SystemMonitor: ObservableObject {
                 await MainActor.run { self.cpuTemperature = t }
             }
         }
-        if full || tick % 15 == 0 {
+        if full || tick % 30 == 0 {
             Task.detached(priority: .utility) {
                 let d = Hardware.bluetoothDevices()
                 await MainActor.run { self.devices = d }
             }
         }
-        if full || tick % 60 == 0 {
+        if batteryHealth == nil || tick % 900 == 0 {
             Task.detached(priority: .utility) {
                 let h = Hardware.batteryMaximumCapacity()
                 await MainActor.run { self.batteryHealth = h }
@@ -109,15 +108,11 @@ final class SystemMonitor: ObservableObject {
             diskTotal = v.total; diskFree = v.free; diskName = v.name
             battery = Self.readBattery()
             ipAddress = Self.primaryIP() ?? "—"
+        }
+        if full || tick % 30 == 0 {
             Task.detached(priority: .utility) {
                 let size = FileOps.trashSize()
                 await MainActor.run { self.trashSize = size }
-            }
-        }
-        if full || tick % 2 == 0 {
-            Task.detached(priority: .utility) {
-                let procs = Self.processes(limit: 6)
-                await MainActor.run { self.topProcesses = procs }
             }
         }
     }

@@ -26,29 +26,40 @@ enum TempSensors {
         return c
     }()
 
-    /// Hottest CPU die sensor in °C, or nil when the sensors are unavailable.
-    static func cpuTemperature() -> Double? {
+    /// The die ("tdie") and device ("tdev") sensors, looked up once; the list never changes while running.
+    private static let sensors: (services: CFArray, die: [Int], other: [Int])? = {
         guard let client,
               let copyServices = sym("IOHIDEventSystemClientCopyServices", CopyServices.self),
               let copyProperty = sym("IOHIDServiceClientCopyProperty", CopyProperty.self),
-              let copyEvent = sym("IOHIDServiceClientCopyEvent", CopyEvent.self),
-              let getFloat = sym("IOHIDEventGetFloatValue", GetFloat.self),
               let services = copyServices(client)?.takeRetainedValue() else { return nil }
-
-        let kTemperature: Int64 = 15
-        var die: [Double] = [], other: [Double] = []
+        var die: [Int] = [], other: [Int] = []
         for i in 0..<CFArrayGetCount(services) {
             guard let service = CFArrayGetValueAtIndex(services, i) else { continue }
             let name = (copyProperty(service, "Product" as CFString)?.takeRetainedValue() as? String) ?? ""
-            guard let event = copyEvent(service, kTemperature, 0, 0) else { continue }
-            let value = getFloat(event, Int32(kTemperature << 16))
-            Unmanaged<AnyObject>.fromOpaque(event).release()
-            guard value > 5, value < 130 else { continue }
-            if name.contains("tdie") { die.append(value) } else if name.contains("tdev") { other.append(value) }
+            if name.contains("tdie") { die.append(i) } else if name.contains("tdev") { other.append(i) }
+        }
+        return (services, die, other)
+    }()
+
+    private static let copyEvent = sym("IOHIDServiceClientCopyEvent", CopyEvent.self)
+    private static let getFloat = sym("IOHIDEventGetFloatValue", GetFloat.self)
+
+    /// Hottest CPU die sensor in °C, or nil when the sensors are unavailable.
+    static func cpuTemperature() -> Double? {
+        guard let sensors, let copyEvent, let getFloat else { return nil }
+        let kTemperature: Int64 = 15
+        func read(_ indices: [Int]) -> [Double] {
+            indices.compactMap { i -> Double? in
+                guard let service = CFArrayGetValueAtIndex(sensors.services, i),
+                      let event = copyEvent(service, kTemperature, 0, 0) else { return nil }
+                let value = getFloat(event, Int32(kTemperature << 16))
+                Unmanaged<AnyObject>.fromOpaque(event).release()
+                return value > 5 && value < 130 ? value : nil
+            }
         }
         // The hottest die sensor tracks core load; averaging in the cooler SoC sensors hides it.
-        if let hottest = die.max() { return hottest }
-        return other.max()
+        if let hottest = read(sensors.die).max() { return hottest }
+        return read(sensors.other).max()
     }
 }
 
