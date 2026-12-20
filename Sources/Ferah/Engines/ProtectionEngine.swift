@@ -4,9 +4,9 @@ import AppKit
 // MARK: - Launch items (shared with Performance)
 
 enum LaunchScope: String, Sendable {
-    case userAgent = "Kullanıcı ajanı"
-    case globalAgent = "Genel ajan"
-    case daemon = "Sistem hizmeti"
+    case userAgent = "Kullanıcıya özel"
+    case globalAgent = "Tüm kullanıcılar"
+    case daemon = "Sistem hizmeti (yönetici)"
 }
 
 struct LaunchEntry: Identifiable, Hashable, Sendable {
@@ -159,7 +159,7 @@ enum SecurityChecks {
             SecurityCheck(id: "xp", title: "XProtect", ok: xp != nil,
                           detail: xp.map { "Kötü amaçlı yazılım imzaları: sürüm \($0)" } ?? "Sürüm okunamadı.",
                           settingsURL: nil),
-            SecurityCheck(id: "su", title: "Otomatik güncelleme denetimi", ok: su.isEmpty ? nil : su == "1",
+            SecurityCheck(id: "su", title: "Otomatik güncellemeler", ok: su.isEmpty ? nil : su == "1",
                           detail: su == "0" ? "Kapalı: güvenlik güncellemelerini kaçırabilirsiniz." : "macOS güncellemeleri denetleniyor.",
                           settingsURL: "x-apple.systempreferences:com.apple.Software-Update-Settings.extension"),
         ]
@@ -272,10 +272,10 @@ final class ProtectionEngine: ObservableObject {
     func scan() async {
         phase = .scanning
         progress = 0.05
-        status = "Güvenlik ayarları denetleniyor"
+        status = "Güvenlik ayarları kontrol ediliyor"
         checks = await Task.detached { SecurityChecks.run() }.value
         progress = 0.3
-        status = "Başlangıç öğelerinin imzaları doğrulanıyor"
+        status = "Başlangıç öğelerinin imzaları denetleniyor"
         launchEntries = await Task.detached { LaunchItems.scan(verify: true) }.value
         progress = 0.8
         status = "Gizlilik izleri aranıyor"

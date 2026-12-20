@@ -16,6 +16,11 @@ final class AppModel: ObservableObject {
     let clutter = ClutterEngine()
     let lens = SpaceLensEngine()
     let monitor = SystemMonitor()
+    let guardian = RealtimeGuard()
+
+    init() {
+        if UserDefaults.standard.object(forKey: "realtimeProtection") as? Bool ?? true { guardian.start() }
+    }
 }
 
 extension View {
@@ -29,6 +34,7 @@ extension View {
             .environmentObject(model.clutter)
             .environmentObject(model.lens)
             .environmentObject(model.monitor)
+            .environmentObject(model.guardian)
     }
 }
 

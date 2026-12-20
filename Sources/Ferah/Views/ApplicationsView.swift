@@ -12,9 +12,9 @@ struct ApplicationsView: View {
                         headline: "Uygulamalarınızı tek yerden yönetin",
                         detail: "Uygulamaları tüm destek dosyalarıyla birlikte eksiksiz kaldırın, bozulanları sıfırlayın, güncellemeleri tek bakışta görün.",
                         features: [
-                            Feature(icon: "trash.square", title: "Kaldırıcı", detail: "Uygulamayı ve Kitaplık'ta bıraktığı her şeyi temizler."),
-                            Feature(icon: "arrow.down.circle", title: "Güncelleyici", detail: "Uygulamaların güncelleme akışlarından yeni sürümleri denetler."),
-                            Feature(icon: "puzzlepiece.extension", title: "Artıklar", detail: "Silinmiş uygulamalardan geride kalan dosyalar."),
+                            Feature(icon: "trash.square", title: "Eksiksiz kaldırma", detail: "Uygulamayı, Kitaplık klasöründe bıraktığı dosyalarla birlikte siler."),
+                            Feature(icon: "arrow.down.circle", title: "Güncellemeler", detail: "Yüklü uygulamaların yeni sürümü çıkmış mı, kontrol eder."),
+                            Feature(icon: "puzzlepiece.extension", title: "Kalıntılar", detail: "Silinmiş uygulamalardan geride kalan dosyaları bulur."),
                         ]) {
                 Task { await engine.scan() }
             }
@@ -39,12 +39,12 @@ struct ApplicationsResults: View {
     var body: some View {
         ReviewShell(module: .applications,
                     title: "\(engine.apps.count) uygulama",
-                    subtitle: "Toplam \(Fmt.bytes(engine.apps.compactMap(\.size).reduce(0, +))) · \(engine.updates.count) güncelleme · \(engine.orphans.count) olası artık",
+                    subtitle: "Toplam \(Fmt.bytes(engine.apps.compactMap(\.size).reduce(0, +))) · \(engine.updates.count) güncelleme · \(engine.orphans.count) olası kalıntı",
                     onBack: { engine.reset() }) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    TabChips(items: [(Tab.uninstaller, "Kaldırıcı"), (.updater, "Güncelleyici (\(engine.updates.count))"),
-                                     (.leftovers, "Artıklar (\(engine.orphans.count))")],
+                    TabChips(items: [(Tab.uninstaller, "Kaldır"), (.updater, "Güncellemeler (\(engine.updates.count))"),
+                                     (.leftovers, "Kalıntılar (\(engine.orphans.count))")],
                              selection: $tab, tint: tint)
                     Spacer()
                     if let m = engine.message {
@@ -75,7 +75,7 @@ struct ApplicationsResults: View {
                 let extra = engine.leftovers.filter(\.selected).reduce(0) { $0 + $1.size }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(Fmt.bytes((app.size ?? 0) + extra)) boşalacak").font(.system(size: 14, weight: .semibold))
-                    Text("Uygulama + \(engine.leftovers.filter(\.selected).count) destek dosyası").font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
+                    Text("Uygulama ve \(engine.leftovers.filter(\.selected).count) destek dosyası").font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
                 }
                 Spacer()
                 GhostButton(title: "Sıfırla", icon: "arrow.counterclockwise") { Task { await engine.resetApp(app) } }
@@ -86,7 +86,7 @@ struct ApplicationsResults: View {
                 Spacer()
             }
         case .updater:
-            Text(engine.checkingUpdates ? "Denetleniyor…" : "Yalnızca Sparkle güncelleme akışı olan uygulamalar denetlenir.")
+            Text(engine.checkingUpdates ? "Kontrol ediliyor…" : "Kendi güncelleyicisi olan uygulamalar kontrol edilir.")
                 .font(.system(size: 11)).foregroundStyle(.white.opacity(0.5))
             Spacer()
             GhostButton(title: "App Store güncellemeleri", icon: "bag") {
@@ -248,7 +248,7 @@ struct ApplicationsResults: View {
             ScrollView {
                 LazyVStack(spacing: 2) {
                     if engine.orphans.isEmpty {
-                        EmptyHint(symbol: "sparkles", text: "Artık dosya bulunamadı.").frame(height: 260)
+                        EmptyHint(symbol: "sparkles", text: "Kalıntı dosya bulunamadı.").frame(height: 260)
                     }
                     ForEach(engine.orphans) { o in
                         HStack(spacing: 10) {

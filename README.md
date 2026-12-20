@@ -9,11 +9,12 @@ Ferah, SwiftUI ile yazılmış, açık kaynaklı bir macOS bakım aracıdır. Ge
 | **Akıllı Bakım** | Temizlik, koruma, performans ve uygulama denetimlerini tek taramada birleştirir; güvenli adımları tek tıkla uygular. |
 | **Temizlik** | Uygulama ve tarayıcı önbellekleri, günlükler, Xcode ve paket yöneticisi artıkları, posta ekleri, kurulum dosyaları, eski iOS yazılımları, cihaz yedekleri ve Çöp Kutusu. |
 | **Koruma** | SIP, Gatekeeper, FileVault, Güvenlik Duvarı ve XProtect durumu; başlangıç öğelerinin kod imzası doğrulaması; tarayıcı geçmişi, çerezler ve son kullanılan öğeler. |
-| **Performans** | RAM boşaltma, DNS, Spotlight, Hızlı Bakış, Launch Services gibi bakım görevleri; başlangıç ajanlarını açma/kapatma; işlemci ve belleği en çok kullanan süreçler. |
-| **Uygulamalar** | Destek dosyalarıyla birlikte kaldırma, uygulama sıfırlama, Sparkle akışlarından güncelleme denetimi, silinmiş uygulamalardan kalan artıklar. |
-| **Dağınıklık** | Büyük ve uzun süredir açılmamış dosyalar; SHA-256 ile doğrulanan kopya dosyalar ve akıllı seçim. |
-| **Alan Haritası** | Klasör boyutlarını orantılı kutularla (treemap) gösterir; çift tıklayarak derinlere inilir. |
-| **Menü çubuğu** | Disk, bellek, işlemci, pil, ağ hızı ve Çöp Kutusu kartları; hızlı temizlik, RAM boşaltma ve Çöp Kutusu'nu boşaltma. |
+| **Performans** | RAM boşaltma, DNS, Spotlight, Hızlı Bakış, Launch Services gibi bakım görevleri; başlangıç öğelerini açma/kapatma; işlemci ve belleği en çok kullanan uygulamalar. |
+| **Uygulamalar** | Destek dosyalarıyla birlikte kaldırma, uygulama sıfırlama, güncelleme kontrolü, silinmiş uygulamalardan kalan kalıntılar. |
+| **Dosyalarım** | Büyük ve uzun süredir açılmamış dosyalar; SHA-256 ile doğrulanan kopya dosyalar ve akıllı seçim. |
+| **Disk Haritası** | Klasör boyutlarını orantılı kutularla (treemap) gösterir; çift tıklayarak derinlere inilir. |
+| **Menü çubuğu** | Mac sağlığı özeti; canlı koruma durumu; disk, bellek baskısı, pil, işlemci yükü ve sıcaklığı; Wi-Fi hızı ve hız testi; bağlı Bluetooth cihazları; günün önerisi; ekran ve klavye silme modu. |
+| **Canlı koruma** | Başlangıç öğeleri, Uygulamalar ve İndirilenler klasörlerini izler; sonradan eklenen imzasız ya da doğrulanmamış öğeler için uyarır. |
 
 ## Güvenlik ilkeleri
 

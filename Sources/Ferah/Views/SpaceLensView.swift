@@ -9,17 +9,17 @@ struct SpaceLensView: View {
         switch engine.phase {
         case .idle:
             LandingView(module: module,
-                        headline: "Diskinizin haritasını çıkarın",
+                        headline: "Diskinizde neyin yer kapladığını görün",
                         detail: "Klasörleri boyutlarıyla orantılı kutular olarak görün. Büyük kutulara tıklayıp derinlere inin, gereksiz olanları seçip kaldırın.",
                         features: [
                             Feature(icon: "square.grid.3x3.square", title: "Görsel harita", detail: "Hangi klasörün ne kadar yer kapladığı tek bakışta."),
                             Feature(icon: "arrow.down.right.and.arrow.up.left", title: "Derinlemesine gezinme", detail: "Kutulara tıklayarak alt klasörlere inin."),
-                            Feature(icon: "hand.tap", title: "Doğrudan temizlik", detail: "Seçtiklerinizi Çöp Kutusu'na taşıyın."),
+                            Feature(icon: "hand.tap", title: "Hemen temizleyin", detail: "Gereksiz bulduklarınızı seçip Çöp Kutusu'na taşıyın."),
                         ],
-                        buttonTitle: "Ev klasörünü tara",
+                        buttonTitle: "Tara",
                         accessory: AnyView(
                             HStack(spacing: 8) {
-                                GhostButton(title: "Tüm disk", icon: "internaldrive", small: true) {
+                                GhostButton(title: "Tüm diski tara", icon: "internaldrive", small: true) {
                                     Task { await engine.start(at: URL(fileURLWithPath: "/")) }
                                 }
                                 GhostButton(title: "Klasör seç…", icon: "folder", small: true) { pickFolder() }
@@ -85,7 +85,7 @@ struct SpaceLensResults: View {
                 HStack(spacing: 4) {
                     ForEach(Array(engine.trail.enumerated()), id: \.offset) { i, u in
                         if i > 0 { Image(systemName: "chevron.right").font(.system(size: 9)).foregroundStyle(.white.opacity(0.4)) }
-                        Button(u.path == "/" ? "Disk" : (u == FileOps.home ? "Ev" : u.lastPathComponent)) {
+                        Button(u.path == "/" ? "Macintosh HD" : u.lastPathComponent) {
                             Task { await engine.goTo(index: i) }
                         }
                         .buttonStyle(.plain)

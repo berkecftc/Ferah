@@ -17,13 +17,13 @@ struct SmartCareView: View {
         switch phase {
         case .idle:
             LandingView(module: module,
-                        headline: "Tek dokunuşla ferahlayın",
+                        headline: "Mac'inize tek tıkla bakım yapın",
                         detail: "Akıllı Bakım temizlik, koruma, performans ve uygulama denetimlerini tek bir taramada birleştirir. Sonra güvenli olanları tek tıkla uygular.",
                         features: [
                             Feature(icon: Module.cleanup.icon, title: "Temizlik", detail: "Önbellek, günlük ve geçici dosyalar."),
                             Feature(icon: Module.protection.icon, title: "Koruma", detail: "Güvenlik ayarları ve şüpheli başlangıç öğeleri."),
-                            Feature(icon: Module.performance.icon, title: "Performans", detail: "Bakım önerileri ve yoğun tüketiciler."),
-                            Feature(icon: Module.applications.icon, title: "Uygulamalar", detail: "Bekleyen güncellemeler."),
+                            Feature(icon: Module.performance.icon, title: "Performans", detail: "Bakım önerileri ve Mac'i yavaşlatan uygulamalar."),
+                            Feature(icon: Module.applications.icon, title: "Uygulamalar", detail: "Yüklenmeyi bekleyen güncellemeler."),
                         ]) {
                 Task { await runScan() }
             }
@@ -34,8 +34,8 @@ struct SmartCareView: View {
         case .working:
             ScanningView(module: module, title: "Bakım uygulanıyor…")
         case .done:
-            DoneView(module: module, title: "Mac'iniz ferahladı",
-                     subtitle: "\(Fmt.bytes(freed)) gereksiz dosya temizlendi ve Hızlı Bakış tazelendi.") {
+            DoneView(module: module, title: "Bakım tamamlandı",
+                     subtitle: "\(Fmt.bytes(freed)) gereksiz dosya temizlendi ve Hızlı Bakış önbelleği yenilendi.") {
                 phase = .idle
             }
         case .results:
@@ -70,19 +70,19 @@ struct SmartCareView: View {
     private var results: some View {
         ReviewShell(module: module,
                     title: "Taramanın sonuçları hazır",
-                    subtitle: "Ayrıntıları görmek için bir karta tıklayın. “Çalıştır” yalnızca güvenli adımları uygular.",
+                    subtitle: "Ayrıntılar için bir karta tıklayın. “Çalıştır” yalnızca güvenle yapılabilecek adımları uygular.",
                     onBack: { phase = .idle }) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
                 card(.cleanup, value: Fmt.bytes(cleanup.totalSelected), label: "temizlenecek gereksiz dosya",
                      detail: "\(cleanup.categories.count) kategori, \(cleanup.selectedCount) öğe")
                 card(.protection, value: protection.issueCount == 0 ? "Güvende" : "\(protection.issueCount) konu",
-                     label: protection.issueCount == 0 ? "tehdit bulunamadı" : "dikkatinizi bekliyor",
-                     detail: "\(protection.launchEntries.count) başlangıç öğesi doğrulandı")
+                     label: protection.issueCount == 0 ? "sorun bulunamadı" : "sorun bulundu",
+                     detail: "\(protection.launchEntries.count) başlangıç öğesi denetlendi")
                 card(.performance, value: "\(performance.selectedTasks.count) görev", label: "bakım önerisi",
-                     detail: performance.heavyCPU.first.map { "En yoğun: \($0.name)" } ?? "Yoğun tüketici yok")
+                     detail: performance.heavyCPU.first.map { "En çok işlemci kullanan: \($0.name)" } ?? "Kaynakları zorlayan uygulama yok")
                 card(.applications, value: apps.updates.isEmpty ? "Güncel" : "\(apps.updates.count) güncelleme",
-                     label: apps.updates.isEmpty ? "tüm uygulamalar" : "bekliyor",
-                     detail: "\(apps.apps.count) uygulama, \(apps.orphans.count) olası artık")
+                     label: apps.updates.isEmpty ? "tüm uygulamalar güncel" : "yüklenmeyi bekliyor",
+                     detail: "\(apps.apps.count) uygulama, \(apps.orphans.count) olası kalıntı")
             }
             .frame(maxHeight: .infinity, alignment: .top)
         } footer: {

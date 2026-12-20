@@ -59,7 +59,7 @@ enum JunkDefs {
             }
         },
         JunkDef(id: "logs", title: "Günlük dosyaları",
-                subtitle: "Uygulama ve sistem bileşenlerinin tuttuğu kayıtlar ve çökme raporları.",
+                subtitle: "Uygulamaların tuttuğu kayıtlar ve çökme raporları.",
                 icon: "doc.text", defaultOn: true, permanent: true) {
             FileOps.children("~/Library/Logs").filter { $0.lastPathComponent != ".DS_Store" }
         },
@@ -68,7 +68,7 @@ enum JunkDefs {
                 icon: "globe", defaultOn: true, permanent: true) {
             browserCaches.map { FileOps.url("~/Library/Caches/\($0)") }.filter(FileOps.exists)
         },
-        JunkDef(id: "xcode", title: "Xcode artıkları",
+        JunkDef(id: "xcode", title: "Xcode dosyaları",
                 subtitle: "Derleme ara dosyaları, eski cihaz destek dosyaları ve simülatör önbellekleri.",
                 icon: "hammer", defaultOn: true, permanent: true) {
             ["~/Library/Developer/Xcode/DerivedData",

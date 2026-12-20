@@ -18,7 +18,7 @@ struct AppInfo: Identifiable, Hashable {
     var source: String {
         if fromAppStore { return "App Store" }
         if url.path.contains("/Setapp/") { return "Setapp" }
-        return feedURL != nil ? "Otomatik güncellenir" : "Web"
+        return feedURL != nil ? "Kendi güncelleyicisi var" : "İnternetten indirildi"
     }
 }
 
@@ -89,7 +89,7 @@ enum AppCatalog {
             ("\(lib)/Caches/\(b)", "Önbellek"),
             ("\(lib)/Caches/\(n)", "Önbellek"),
             ("\(lib)/Preferences/\(b).plist", "Tercihler"),
-            ("\(lib)/Containers/\(b)", "Kapsayıcı"),
+            ("\(lib)/Containers/\(b)", "Uygulama kapsayıcısı"),
             ("\(lib)/HTTPStorages/\(b)", "Web verileri"),
             ("\(lib)/HTTPStorages/\(b).binarycookies", "Çerezler"),
             ("\(lib)/Cookies/\(b).binarycookies", "Çerezler"),
@@ -143,7 +143,7 @@ enum AppCatalog {
                 && s.range(of: "^[A-Za-z0-9-]+(\\.[A-Za-z0-9_-]+)+$", options: .regularExpression) != nil
         }
         let places: [(String, String, String)] = [
-            ("~/Library/Containers", "", "Kapsayıcı"),
+            ("~/Library/Containers", "", "Uygulama kapsayıcısı"),
             ("~/Library/Application Support", "", "Uygulama verileri"),
             ("~/Library/Caches", "", "Önbellek"),
             ("~/Library/Saved Application State", ".savedState", "Pencere durumu"),
@@ -270,7 +270,7 @@ final class AppsEngine: ObservableObject {
             if let idx = apps.firstIndex(where: { $0.id == app.id }) { apps[idx].size = s }
             progress = 0.7 * Double(i + 1) / Double(max(1, list.count))
         }
-        status = "Artık dosyalar aranıyor"
+        status = "Kalıntı dosyalar aranıyor"
         orphans = await Task.detached { AppCatalog.orphans() }.value
         progress = 0.85
         status = "Güncellemeler denetleniyor"
@@ -345,7 +345,7 @@ final class AppsEngine: ObservableObject {
         let chosen = orphans.filter(\.selected)
         let r = await Task.detached { FileOps.remove(chosen.map { RemovalTarget(url: $0.url, size: $0.size, permanent: false) }) }.value
         orphans.removeAll { o in chosen.contains { $0.id == o.id } && !r.failed.contains(o.url) }
-        message = "\(Fmt.bytes(r.freed)) artık dosya Çöp Kutusu'na taşındı."
+        message = "\(Fmt.bytes(r.freed)) kalıntı dosya Çöp Kutusu'na taşındı."
         busy = false
     }
 

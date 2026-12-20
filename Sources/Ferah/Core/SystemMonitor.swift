@@ -43,6 +43,12 @@ final class SystemMonitor: ObservableObject {
     @Published private(set) var topProcesses: [ProcessUsage] = []
     @Published private(set) var trashSize: Int64?
     @Published private(set) var uptime: TimeInterval = 0
+    @Published private(set) var pressurePercent: Double = 0
+    @Published private(set) var cpuTemperature: Double?
+    @Published private(set) var devices: [BluetoothDevice] = []
+    @Published private(set) var machineName = "Mac"
+    @Published private(set) var chipName = ""
+    @Published var speedTest: SpeedTestState = .idle
 
     private var timer: Timer?
     private var users = 0
@@ -73,6 +79,24 @@ final class SystemMonitor: ObservableObject {
         sampleMemory()
         sampleNetwork()
         uptime = ProcessInfo.processInfo.systemUptime
+        if full || tick % 3 == 0 {
+            Task.detached(priority: .utility) {
+                let t = TempSensors.cpuTemperature()
+                await MainActor.run { self.cpuTemperature = t }
+            }
+        }
+        if full || tick % 15 == 0 {
+            Task.detached(priority: .utility) {
+                let d = Hardware.bluetoothDevices()
+                await MainActor.run { self.devices = d }
+            }
+        }
+        if machineName == "Mac" && (full || tick % 30 == 0) {
+            Task.detached(priority: .utility) {
+                let m = Hardware.machine()
+                await MainActor.run { self.machineName = m.name; self.chipName = m.chip }
+            }
+        }
         if full || tick % 5 == 0 {
             let v = FileOps.volumeInfo()
             diskTotal = v.total; diskFree = v.free; diskName = v.name
@@ -88,6 +112,15 @@ final class SystemMonitor: ObservableObject {
                 let procs = Self.processes(limit: 6)
                 await MainActor.run { self.topProcesses = procs }
             }
+        }
+    }
+
+    func runSpeedTest() {
+        guard speedTest != .running else { return }
+        speedTest = .running
+        Task.detached(priority: .userInitiated) {
+            let r = SpeedTest.run()
+            await MainActor.run { self.speedTest = r.map { .done(down: $0.down, up: $0.up) } ?? .failed }
         }
     }
 
@@ -135,6 +168,11 @@ final class SystemMonitor: ObservableObject {
         var len = MemoryLayout<Int32>.size
         if sysctlbyname("kern.memorystatus_vm_pressure_level", &level, &len, nil, 0) == 0 {
             memoryPressure = Int(level)
+        }
+        var free: Int32 = 0
+        var flen = MemoryLayout<Int32>.size
+        if sysctlbyname("kern.memorystatus_level", &free, &flen, nil, 0) == 0 {
+            pressurePercent = max(0, min(1, Double(100 - free) / 100))
         }
         var swap = xsw_usage()
         var slen = MemoryLayout<xsw_usage>.size

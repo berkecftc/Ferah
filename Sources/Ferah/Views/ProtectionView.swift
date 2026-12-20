@@ -13,13 +13,13 @@ struct ProtectionView: View {
                         detail: "Ferah, macOS güvenlik ayarlarınızı denetler, arka planda çalışan başlangıç öğelerinin kod imzalarını doğrular ve tarayıcılarınızdaki gizlilik izlerini bulur.",
                         features: [
                             Feature(icon: "lock.shield", title: "Güvenlik durumu", detail: "SIP, Gatekeeper, FileVault, Güvenlik Duvarı ve XProtect."),
-                            Feature(icon: "checkmark.seal", title: "İmza doğrulaması", detail: "İmzasız, doğrulanmamış ya da programı silinmiş başlangıç öğeleri."),
+                            Feature(icon: "checkmark.seal", title: "İmza doğrulaması", detail: "İmzasız, doğrulanmamış ya da programı silinmiş başlangıç öğelerini bulur."),
                             Feature(icon: "hand.raised", title: "Gizlilik", detail: "Gezinme geçmişi, çerezler ve son kullanılan öğeler."),
                         ]) {
                 Task { await engine.scan() }
             }
         case .scanning, .working:
-            ScanningView(module: module, title: "Mac'iniz denetleniyor…", status: engine.status, progress: engine.progress)
+            ScanningView(module: module, title: "Mac'iniz taranıyor…", status: engine.status, progress: engine.progress)
         case .results, .done:
             ProtectionResults()
         }
@@ -32,8 +32,8 @@ struct ProtectionResults: View {
 
     var body: some View {
         ReviewShell(module: .protection,
-                    title: engine.issueCount == 0 ? "Tehdit bulunamadı" : "\(engine.issueCount) konu dikkatinizi bekliyor",
-                    subtitle: "Son denetim: \(Fmt.relative(engine.lastScan)) · \(engine.launchEntries.count) başlangıç öğesi doğrulandı",
+                    title: engine.issueCount == 0 ? "Sorun bulunamadı" : "\(engine.issueCount) sorun bulundu",
+                    subtitle: "Son tarama: \(Fmt.relative(engine.lastScan)) · \(engine.launchEntries.count) başlangıç öğesi denetlendi",
                     onBack: { engine.reset() }) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
@@ -59,8 +59,8 @@ struct ProtectionResults: View {
                             HStack(spacing: 12) {
                                 Image(systemName: "checkmark.seal.fill").font(.system(size: 24)).foregroundStyle(tint)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Tüm başlangıç öğeleri doğrulandı").font(.system(size: 13, weight: .semibold))
-                                    Text("Arka planda çalışan programların tamamı geçerli bir geliştirici imzasına sahip.")
+                                    Text("Başlangıç öğelerinin hepsi güvenilir").font(.system(size: 13, weight: .semibold))
+                                    Text("Arka planda çalışan programların tümü geçerli bir geliştirici imzası taşıyor.")
                                         .font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
                                 }
                                 Spacer()
@@ -87,7 +87,7 @@ struct ProtectionResults: View {
                 .padding(.bottom, 10)
             }
         } footer: {
-            Text("İpucu: Ferah hiçbir zaman dosyalarınızı buluta göndermez. Tüm denetimler yereldir.")
+            Text("Tüm taramalar bu Mac üzerinde yapılır; hiçbir dosyanız dışarı gönderilmez.")
                 .font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
             Spacer()
             GhostButton(title: "Yeniden tara", icon: "arrow.clockwise") { Task { await engine.scan() } }

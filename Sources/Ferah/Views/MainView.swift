@@ -5,16 +5,18 @@ struct MainView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        HStack(spacing: 0) {
-            Sidebar()
-                .frame(width: 232)
-            ZStack {
-                ModuleBackground(module: model.selection)
-                content
-                    .id(model.selection)
-                    .transition(.opacity.combined(with: .scale(scale: 0.985)))
+        ZStack {
+            ModuleBackground(module: model.selection)
+            HStack(spacing: 0) {
+                Sidebar()
+                    .frame(width: 232)
+                ZStack {
+                    content
+                        .id(model.selection)
+                        .transition(.opacity.combined(with: .scale(scale: 0.985)))
+                }
+                .animation(.easeInOut(duration: 0.25), value: model.selection)
             }
-            .animation(.easeInOut(duration: 0.25), value: model.selection)
         }
         .background(Color.ferahBase)
         .ignoresSafeArea()
@@ -48,7 +50,7 @@ struct Sidebar: View {
                     .resizable().frame(width: 30, height: 30)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Ferah").font(.system(size: 15, weight: .bold))
-                    Text("Mac bakım aracı").font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
+                    Text("Mac bakım uygulaması").font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
                 }
             }
             .padding(.horizontal, 14)
@@ -81,7 +83,7 @@ struct Sidebar: View {
                     .font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
             }
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.05)))
+            .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.08)))
             .padding(10)
             .onReceive(Timer.publish(every: 15, on: .main, in: .common).autoconnect()) { _ in
                 volume = FileOps.volumeInfo()
@@ -90,13 +92,8 @@ struct Sidebar: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 8)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(
-            ZStack {
-                Color(hex: 0x0B151C)
-                LinearGradient(colors: [model.selection.tint.opacity(0.08), .clear], startPoint: .top, endPoint: .bottom)
-            }
-        )
-        .overlay(alignment: .trailing) { Rectangle().fill(.white.opacity(0.06)).frame(width: 1) }
+        .background(Color.black.opacity(0.22))
+        .overlay(alignment: .trailing) { Rectangle().fill(.white.opacity(0.08)).frame(width: 1) }
     }
 
     private func badge(for m: Module) -> String? {
@@ -122,10 +119,10 @@ struct SidebarRow: View {
             HStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(selected ? module.tint : module.tint.opacity(0.16))
+                        .fill(LinearGradient(colors: [module.tint, module.tint.opacity(0.6)], startPoint: .top, endPoint: .bottom))
                     Image(systemName: module.icon)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(selected ? .black.opacity(0.75) : module.tint)
+                        .foregroundStyle(.white)
                 }
                 .frame(width: 26, height: 26)
                 Text(module.title)
@@ -143,7 +140,7 @@ struct SidebarRow: View {
             .frame(height: 38)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(.white.opacity(selected ? 0.1 : (hover ? 0.05 : 0)))
+                    .fill(.white.opacity(selected ? 0.16 : (hover ? 0.07 : 0)))
             )
             .contentShape(Rectangle())
         }

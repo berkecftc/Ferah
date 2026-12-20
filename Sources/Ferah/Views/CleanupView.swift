@@ -10,9 +10,9 @@ struct CleanupView: View {
         case .idle:
             LandingView(module: module,
                         headline: "Gereksiz dosyalara veda edin",
-                        detail: "Önbellekler, günlükler, geliştirici artıkları ve unutulmuş kurulum dosyaları sessizce yer kaplar. Ferah bunları bulur, siz neyin silineceğine karar verirsiniz.",
+                        detail: "Önbellekler, günlük dosyaları, geliştirici araçlarının bıraktıkları ve unutulmuş kurulum dosyaları zamanla çok yer kaplar. Ferah bunları bulur; neyin silineceğine siz karar verirsiniz.",
                         features: [
-                            Feature(icon: "shippingbox", title: "Sistem ve uygulama artıkları", detail: "Önbellekler, günlükler, Xcode ve paket yöneticisi dosyaları."),
+                            Feature(icon: "shippingbox", title: "Sistem ve uygulama önbellekleri", detail: "Önbellekler, günlük dosyaları, Xcode ve paket yöneticisi dosyaları."),
                             Feature(icon: "globe", title: "Tarayıcı önbellekleri", detail: "Safari, Chrome, Firefox, Edge, Brave ve Arc."),
                             Feature(icon: "trash", title: "Çöp Kutusu ve kurulum dosyaları", detail: "Kullanılmış .dmg/.pkg dosyaları ve eski iOS yazılımları."),
                         ]) {
@@ -27,7 +27,7 @@ struct CleanupView: View {
                      title: "\(Fmt.bytes(engine.lastFreed)) temizlendi",
                      subtitle: engine.lastFailed > 0
                         ? "\(engine.lastFailed) öğe kullanımda ya da korumalı olduğu için atlandı."
-                        : "Mac'iniz artık daha ferah.") {
+                        : "Mac'inizde artık daha fazla boş alan var.") {
                 engine.reset()
             }
         case .results:
@@ -49,7 +49,7 @@ struct CleanupResults: View {
     var body: some View {
         ReviewShell(module: .cleanup,
                     title: "\(Fmt.bytes(engine.totalFound)) gereksiz dosya bulundu",
-                    subtitle: "Silinecek öğeleri gözden geçirin. Önbellekler kalıcı olarak silinir, kişisel dosyalar Çöp Kutusu'na gider.",
+                    subtitle: "Silmeden önce listeyi gözden geçirin. Önbellekler kalıcı olarak silinir, kişisel dosyalar Çöp Kutusu'na taşınır.",
                     onBack: { engine.reset() }) {
             HStack(spacing: 14) {
                 ScrollView {

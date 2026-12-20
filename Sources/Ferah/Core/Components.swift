@@ -47,6 +47,46 @@ struct PillButton: View {
     }
 }
 
+/// Large round primary action used on module landing screens.
+struct ScanButton: View {
+    let title: String
+    let tint: Color
+    var disabled = false
+    let action: () -> Void
+    @State private var hover = false
+    @State private var breathe = false
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Circle()
+                    .stroke(tint.opacity(0.35), lineWidth: 2)
+                    .frame(width: 118, height: 118)
+                    .scaleEffect(breathe ? 1.08 : 1)
+                    .opacity(breathe ? 0 : 0.9)
+                Circle()
+                    .fill(RadialGradient(colors: [.white.opacity(0.32), .white.opacity(0.08)],
+                                         center: .top, startRadius: 2, endRadius: 90))
+                    .overlay(Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.7), tint.opacity(0.5)],
+                                                                  startPoint: .top, endPoint: .bottom), lineWidth: 2))
+                    .frame(width: 100, height: 100)
+                    .shadow(color: tint.opacity(hover ? 0.8 : 0.5), radius: hover ? 30 : 20)
+                Text(title)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+            }
+            .scaleEffect(hover && !disabled ? 1.05 : 1)
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .opacity(disabled ? 0.45 : 1)
+        .onHover { h in withAnimation(.easeOut(duration: 0.18)) { hover = h } }
+        .onAppear { withAnimation(.easeOut(duration: 2).repeatForever(autoreverses: false)) { breathe = true } }
+    }
+}
+
 struct GhostButton: View {
     let title: String
     var icon: String? = nil
@@ -74,7 +114,7 @@ struct GhostButton: View {
 }
 
 struct BackButton: View {
-    var title = "Baştan başla"
+    var title = "Yeni tarama"
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -129,30 +169,46 @@ struct HeroIcon: View {
     let symbol: String
     let tint: Color
     var size: CGFloat = 220
-    @State private var pulse = false
+    @State private var float = false
 
     var body: some View {
         ZStack {
-            Circle().fill(tint.opacity(0.07))
-                .frame(width: size, height: size)
-                .scaleEffect(pulse ? 1.06 : 0.96)
-            Circle().fill(tint.opacity(0.11))
-                .frame(width: size * 0.74, height: size * 0.74)
-                .scaleEffect(pulse ? 0.98 : 1.03)
-            RoundedRectangle(cornerRadius: size * 0.15, style: .continuous)
-                .fill(LinearGradient(colors: [tint, tint.opacity(0.5)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: size * 0.46, height: size * 0.46)
-                .rotationEffect(.degrees(pulse ? 4 : -4))
-                .shadow(color: tint.opacity(0.6), radius: 30)
+            Circle().fill(tint.opacity(0.35)).frame(width: size * 0.9, height: size * 0.9).blur(radius: size * 0.22)
+            // Back plate
+            RoundedRectangle(cornerRadius: size * 0.2, style: .continuous)
+                .fill(LinearGradient(colors: [tint.opacity(0.55), tint.opacity(0.15)], startPoint: .top, endPoint: .bottom))
+                .frame(width: size * 0.62, height: size * 0.62)
+                .rotationEffect(.degrees(-12))
+                .offset(x: -size * 0.08, y: size * 0.06)
+                .blur(radius: 0.5)
+            // Glass front plate
+            RoundedRectangle(cornerRadius: size * 0.2, style: .continuous)
+                .fill(LinearGradient(colors: [.white.opacity(0.95), tint.opacity(0.95), tint.opacity(0.7)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(
+                    RoundedRectangle(cornerRadius: size * 0.2, style: .continuous)
+                        .fill(LinearGradient(colors: [.white.opacity(0.55), .clear], startPoint: .top, endPoint: .center))
+                        .padding(size * 0.02)
+                )
+                .overlay(RoundedRectangle(cornerRadius: size * 0.2, style: .continuous).strokeBorder(.white.opacity(0.6), lineWidth: 1.5))
+                .frame(width: size * 0.6, height: size * 0.6)
+                .rotationEffect(.degrees(6))
+                .shadow(color: tint.opacity(0.7), radius: size * 0.12, y: size * 0.05)
             Image(systemName: symbol)
-                .font(.system(size: size * 0.19, weight: .semibold))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                .font(.system(size: size * 0.24, weight: .bold))
+                .foregroundStyle(LinearGradient(colors: [.white, .white.opacity(0.85)], startPoint: .top, endPoint: .bottom))
+                .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
+                .rotationEffect(.degrees(6))
+            // Orbiting sparkles
+            Image(systemName: "sparkle").font(.system(size: size * 0.09)).foregroundStyle(.white.opacity(0.9))
+                .offset(x: size * 0.38, y: -size * 0.34)
+            Image(systemName: "sparkle").font(.system(size: size * 0.05)).foregroundStyle(.white.opacity(0.7))
+                .offset(x: -size * 0.4, y: -size * 0.22)
+            Circle().fill(.white.opacity(0.8)).frame(width: size * 0.025).offset(x: size * 0.42, y: size * 0.18)
         }
         .frame(width: size, height: size)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { pulse = true }
-        }
+        .offset(y: float ? -6 : 6)
+        .onAppear { withAnimation(.easeInOut(duration: 3).repeatForever(autoreverses: true)) { float = true } }
     }
 }
 
@@ -277,43 +333,46 @@ struct LandingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer(minLength: 30)
-            HStack(spacing: 56) {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(module.title.uppercased(with: Locale(identifier: "tr")))
-                        .font(.system(size: 11, weight: .bold)).kerning(1.6)
-                        .foregroundStyle(module.tint)
+            Spacer(minLength: 24)
+            HStack(alignment: .center, spacing: 40) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(module.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(Capsule().fill(.white.opacity(0.12)))
                     Text(headline)
-                        .font(.system(size: 32, weight: .bold))
+                        .font(.system(size: 34, weight: .bold))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(detail)
-                        .font(.system(size: 14))
-                        .foregroundStyle(.white.opacity(0.68))
+                        .font(.system(size: 15))
+                        .foregroundStyle(.white.opacity(0.75))
+                        .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(features) { f in
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: f.icon)
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(module.tint)
-                                    .frame(width: 24)
+                            HStack(alignment: .center, spacing: 12) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.white.opacity(0.12))
+                                    Image(systemName: f.icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                                }
+                                .frame(width: 34, height: 34)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(f.title).font(.system(size: 13, weight: .semibold))
-                                    Text(f.detail).font(.system(size: 12)).foregroundStyle(.white.opacity(0.58))
+                                    Text(f.title).font(.system(size: 14, weight: .semibold))
+                                    Text(f.detail).font(.system(size: 12)).foregroundStyle(.white.opacity(0.65))
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                         }
                     }
-                    .padding(.top, 8)
+                    .padding(.top, 10)
                     if let accessory { accessory.padding(.top, 6) }
                 }
-                .frame(maxWidth: 400, alignment: .leading)
-                HeroIcon(symbol: module.icon, tint: module.tint, size: 250)
+                .frame(maxWidth: 420, alignment: .leading)
+                HeroIcon(symbol: module.icon, tint: module.tint, size: 300)
             }
-            Spacer(minLength: 30)
-            PillButton(title: buttonTitle, tint: module.tint, action: action)
-                .padding(.bottom, 44)
+            Spacer(minLength: 24)
+            ScanButton(title: buttonTitle, tint: module.tint, action: action)
+                .padding(.bottom, 34)
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 40)
@@ -383,7 +442,7 @@ struct DoneView: View {
             Text(subtitle).font(.system(size: 14)).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
                 .frame(maxWidth: 480)
             Spacer()
-            PillButton(title: buttonTitle, tint: module.tint, action: action).padding(.bottom, 44)
+            ScanButton(title: buttonTitle, tint: module.tint, action: action).padding(.bottom, 34)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -468,7 +527,7 @@ struct RowBackground: View {
     var highlighted = false
     var body: some View {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(.white.opacity(highlighted ? 0.12 : 0.04))
+            .fill(.white.opacity(highlighted ? 0.16 : 0.06))
     }
 }
 

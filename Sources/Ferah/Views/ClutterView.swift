@@ -9,11 +9,11 @@ struct ClutterView: View {
         switch engine.phase {
         case .idle:
             LandingView(module: module,
-                        headline: "Dağınıklığı toparlayın",
+                        headline: "Dosyalarınızı toparlayın",
                         detail: "Ev klasörünüzdeki büyük, uzun süredir açılmamış ve birebir aynı dosyaları bulur. Silinen her şey önce Çöp Kutusu'na gider.",
                         features: [
                             Feature(icon: "externaldrive.fill", title: "Büyük ve eski dosyalar", detail: "Yer kaplayan, aylardır dokunulmamış dosyalar."),
-                            Feature(icon: "doc.on.doc", title: "Kopyalar", detail: "İçeriği birebir aynı olan dosyalar, SHA-256 ile doğrulanır."),
+                            Feature(icon: "doc.on.doc", title: "Kopyalar", detail: "İçeriği birebir aynı olan dosyaları bulur."),
                             Feature(icon: "arrow.down.circle", title: "İndirilenler", detail: "İndirilenler klasöründe biriken büyük dosyalar."),
                         ]) {
                 Task { await engine.scan() }
@@ -42,7 +42,7 @@ struct ClutterResults: View {
     var body: some View {
         ReviewShell(module: .clutter,
                     title: "\(engine.large.count) büyük dosya, \(engine.duplicates.count) kopya grubu",
-                    subtitle: "Kopyalar \(Fmt.bytes(engine.wasted)) boşa yer kaplıyor · \(engine.scanned.formatted()) dosya tarandı",
+                    subtitle: "Kopyalar \(Fmt.bytes(engine.wasted)) gereksiz yer kaplıyor · \(engine.scanned.formatted()) dosya tarandı",
                     onBack: { engine.reset() }) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
@@ -101,7 +101,7 @@ struct ClutterResults: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text(g.files.first?.url.lastPathComponent ?? "").font(.system(size: 12, weight: .bold))
-                            Text("· \(g.files.count) kopya · \(Fmt.bytes(g.wasted)) boşa").font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
+                            Text("· \(g.files.count) kopya · \(Fmt.bytes(g.wasted)) gereksiz yer").font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
                         }
                         .padding(.horizontal, 4).padding(.bottom, 2)
                         ForEach(g.files) { f in

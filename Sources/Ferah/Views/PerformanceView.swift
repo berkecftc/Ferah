@@ -10,21 +10,21 @@ struct PerformanceView: View {
         case .idle:
             LandingView(module: module,
                         headline: "Mac'inizi hızlandırın",
-                        detail: "Bakım görevleriyle sistemi tazeleyin, açılışta çalışan gereksiz ajanları kapatın ve kaynakları tüketen uygulamaları bulun.",
+                        detail: "Bakım görevleriyle sistemi tazeleyin, açılışta gereksiz yere başlayan programları kapatın ve Mac'inizi yavaşlatan uygulamaları bulun.",
                         features: [
                             Feature(icon: "wrench.and.screwdriver", title: "Bakım görevleri", detail: "RAM boşaltma, DNS, Spotlight, Hızlı Bakış ve daha fazlası."),
-                            Feature(icon: "power", title: "Başlangıç ajanları", detail: "Arka planda kendiliğinden başlayan öğeleri açın ya da kapatın."),
-                            Feature(icon: "flame", title: "Yoğun tüketiciler", detail: "İşlemciyi ve belleği en çok kullanan uygulamalar."),
+                            Feature(icon: "power", title: "Başlangıç öğeleri", detail: "Mac açılınca kendiliğinden başlayan programları açın ya da kapatın."),
+                            Feature(icon: "flame", title: "En çok kaynak kullananlar", detail: "İşlemciyi ve belleği en çok yoran uygulamalar."),
                         ]) {
                 Task { await engine.scan() }
             }
         case .scanning:
-            ScanningView(module: module, title: "Sistem inceleniyor…")
+            ScanningView(module: module, title: "Sistem taranıyor…")
         case .working:
             ScanningView(module: module, title: "Bakım görevleri çalışıyor…", status: "Yönetici parolası istenebilir")
         case .done:
             DoneView(module: module,
-                     title: "Bakım tamamlandı",
+                     title: "Bakım görevleri tamamlandı",
                      subtitle: engine.runLog.map { "\($0.1 ? "✓" : "✕") \($0.0)" }.joined(separator: "   ")) {
                 engine.phase = .results
             }
@@ -53,7 +53,7 @@ struct PerformanceResults: View {
                           detail: "\(Fmt.bytes(monitor.memoryUsed)) / \(Fmt.bytes(monitor.memoryTotal))", spark: nil)
                     gauge("Disk", value: monitor.diskUsedFraction, detail: "\(Fmt.bytes(monitor.diskFree)) boş", spark: nil)
                 }
-                TabChips(items: [(Tab.tasks, "Bakım görevleri"), (.agents, "Başlangıç öğeleri"), (.heavy, "Yoğun tüketiciler")],
+                TabChips(items: [(Tab.tasks, "Bakım görevleri"), (.agents, "Başlangıç öğeleri"), (.heavy, "En çok kaynak kullananlar")],
                          selection: $tab, tint: tint)
                 if let m = engine.message {
                     Text(m).font(.system(size: 12)).foregroundStyle(tint)
@@ -119,7 +119,7 @@ struct PerformanceResults: View {
                             HStack(spacing: 6) {
                                 Text(t.title).font(.system(size: 13, weight: .semibold))
                                 if t.recommended { tag("Önerilen", tint) }
-                                if t.admin { tag("Parola", .white.opacity(0.5)) }
+                                if t.admin { tag("Parola gerekir", .white.opacity(0.5)) }
                             }
                             Text(t.detail).font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
                         }

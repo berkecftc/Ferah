@@ -4,6 +4,8 @@ import ServiceManagement
 struct SettingsView: View {
     @AppStorage("showMenuBar") private var showMenuBar = true
     @AppStorage("largeFileMB") private var largeFileMB = 50
+    @AppStorage("realtimeProtection") private var realtime = true
+    @EnvironmentObject var guardian: RealtimeGuard
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
@@ -22,8 +24,10 @@ struct SettingsView: View {
                     }
                 if let loginError { Text(loginError).font(.caption).foregroundStyle(.orange) }
                 Toggle("Menü çubuğunda göster", isOn: $showMenuBar)
+                Toggle("Canlı koruma (yeni uygulama ve başlangıç öğelerini denetle)", isOn: $realtime)
+                    .onChange(of: realtime) { _, on in if on { guardian.start() } else { guardian.stop() } }
             }
-            Section("Dağınıklık") {
+            Section("Dosyalarım") {
                 Stepper("Büyük dosya eşiği: \(largeFileMB) MB", value: $largeFileMB, in: 10...2000, step: 10)
             }
             Section("İzinler") {
@@ -35,11 +39,11 @@ struct SettingsView: View {
             }
             Section("Hakkında") {
                 LabeledContent("Sürüm", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                Text("Ferah açık kaynaklı bir Mac bakım aracıdır. Kişisel dosyalar her zaman önce Çöp Kutusu'na taşınır.")
+                Text("Ferah açık kaynaklı bir Mac bakım uygulamasıdır. Kişisel dosyalarınız silinmez, önce Çöp Kutusu'na taşınır.")
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 470)
+        .frame(width: 500, height: 500)
     }
 }

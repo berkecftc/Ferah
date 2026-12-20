@@ -23,6 +23,7 @@ enum Fmt {
 
     static func relative(_ date: Date?) -> String {
         guard let date else { return "—" }
+        if abs(date.timeIntervalSinceNow) < 60 { return "az önce" }
         let f = RelativeDateTimeFormatter()
         f.locale = locale
         f.unitsStyle = .full
@@ -246,10 +247,10 @@ enum Signature: Equatable, Sendable {
     var label: String {
         switch self {
         case .apple: return "Apple"
-        case .developer(let team): return "Geliştirici: \(team)"
-        case .adhoc: return "Doğrulanmamış imza"
+        case .developer(let team): return "Geliştirici kimliği: \(team)"
+        case .adhoc: return "Geliştiricisi doğrulanmamış"
         case .unsigned: return "İmzasız"
-        case .missing: return "Program bulunamadı"
+        case .missing: return "Programı silinmiş"
         case .unknown: return "Bilinmiyor"
         }
     }
