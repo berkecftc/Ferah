@@ -50,7 +50,7 @@ struct PerformanceResults: View {
                 HStack(spacing: 10) {
                     gauge("İşlemci", value: monitor.cpu, detail: Fmt.percent(monitor.cpu), spark: monitor.cpuHistory)
                     gauge("Bellek", value: monitor.memoryFraction,
-                          detail: "\(Fmt.bytes(monitor.memoryUsed)) / \(Fmt.bytes(monitor.memoryTotal))", spark: nil)
+                          detail: "\(Fmt.memory(monitor.memoryUsed)) / \(Fmt.memory(monitor.memoryTotal))", spark: nil)
                     gauge("Disk", value: monitor.diskUsedFraction, detail: "\(Fmt.bytes(monitor.diskFree)) boş", spark: nil)
                 }
                 TabChips(items: [(Tab.tasks, "Bakım görevleri"), (.agents, "Başlangıç öğeleri"), (.heavy, "En çok kaynak kullananlar")],
@@ -179,7 +179,7 @@ struct PerformanceResults: View {
     private var heavyList: some View {
         HStack(alignment: .top, spacing: 12) {
             processColumn("İşlemci", engine.heavyCPU) { "\(String(format: "%.1f", $0.cpu))%" }
-            processColumn("Bellek", engine.heavyMemory) { Fmt.bytes($0.memory) }
+            processColumn("Bellek", engine.heavyMemory) { Fmt.memory($0.memory) }
         }
     }
 

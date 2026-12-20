@@ -54,16 +54,13 @@ struct ScanButton: View {
     var disabled = false
     let action: () -> Void
     @State private var hover = false
-    @State private var breathe = false
 
     var body: some View {
         Button(action: action) {
             ZStack {
                 Circle()
-                    .stroke(tint.opacity(0.35), lineWidth: 2)
+                    .stroke(tint.opacity(hover ? 0.6 : 0.3), lineWidth: 2)
                     .frame(width: 118, height: 118)
-                    .scaleEffect(breathe ? 1.08 : 1)
-                    .opacity(breathe ? 0 : 0.9)
                 Circle()
                     .fill(RadialGradient(colors: [.white.opacity(0.32), .white.opacity(0.08)],
                                          center: .top, startRadius: 2, endRadius: 90))
@@ -83,7 +80,6 @@ struct ScanButton: View {
         .disabled(disabled)
         .opacity(disabled ? 0.45 : 1)
         .onHover { h in withAnimation(.easeOut(duration: 0.18)) { hover = h } }
-        .onAppear { withAnimation(.easeOut(duration: 2).repeatForever(autoreverses: false)) { breathe = true } }
     }
 }
 
@@ -169,7 +165,7 @@ struct HeroIcon: View {
     let symbol: String
     let tint: Color
     var size: CGFloat = 220
-    @State private var float = false
+    @State private var appear = false
 
     var body: some View {
         ZStack {
@@ -207,8 +203,10 @@ struct HeroIcon: View {
             Circle().fill(.white.opacity(0.8)).frame(width: size * 0.025).offset(x: size * 0.42, y: size * 0.18)
         }
         .frame(width: size, height: size)
-        .offset(y: float ? -6 : 6)
-        .onAppear { withAnimation(.easeInOut(duration: 3).repeatForever(autoreverses: true)) { float = true } }
+        .scaleEffect(appear ? 1 : 0.9)
+        .opacity(appear ? 1 : 0)
+        .offset(y: appear ? 0 : 14)
+        .onAppear { withAnimation(.spring(response: 0.7, dampingFraction: 0.75)) { appear = true } }
     }
 }
 

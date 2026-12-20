@@ -132,9 +132,14 @@ enum AppCatalog {
 
     static func orphans() -> [OrphanItem] {
         let installed = installedBundleIDs()
+        // A vendor with any app still installed (com.microsoft, com.google, …) often keeps shared
+        // helpers and updaters around; treating those as leftovers would be a false alarm.
+        let vendors = Set(installed.map { $0.split(separator: ".").prefix(2).joined(separator: ".") })
+        let shared = ["org.sparkle-project", "com.apple", "group.", JunkDefs.ownID, "com.github.electron", "org.chromium"]
         func isInstalled(_ id: String) -> Bool {
             let l = id.lowercased()
-            if l.hasPrefix("com.apple.") || l.hasPrefix("group.") || l.hasPrefix(JunkDefs.ownID) { return true }
+            if shared.contains(where: { l.hasPrefix($0.lowercased()) }) { return true }
+            if vendors.contains(l.split(separator: ".").prefix(2).joined(separator: ".")) { return true }
             return installed.contains { l.hasPrefix($0) || $0.hasPrefix(l) }
         }
         func looksLikeID(_ s: String) -> Bool {
@@ -276,7 +281,7 @@ final class AppsEngine: ObservableObject {
         status = "Güncellemeler denetleniyor"
         await checkUpdates()
         progress = 1
-        if selectedAppID == nil, let first = apps.first { await select(first.id) }
+        if selectedAppID == nil, let top = apps.max(by: { ($0.size ?? 0) < ($1.size ?? 0) }) { await select(top.id) }
         phase = .results
     }
 

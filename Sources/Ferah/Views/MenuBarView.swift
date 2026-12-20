@@ -168,7 +168,7 @@ struct MenuBarView: View {
             let r = await Task.detached { Shell.admin("/usr/sbin/purge") }.value
             try? await Task.sleep(nanoseconds: 700_000_000)
             monitor.refresh(full: false)
-            ramStatus = r.ok ? "\(Fmt.bytes(max(0, before - monitor.memoryUsed))) boşaldı" : "İptal edildi"
+            ramStatus = r.ok ? "\(Fmt.memory(max(0, before - monitor.memoryUsed))) boşaldı" : "İptal edildi"
         }
     }
 
@@ -185,7 +185,7 @@ struct MenuBarView: View {
                     }
                     Text(b.charging ? "Şarj oluyor" : (b.onAC ? "Prize takılı, şarj olmuyor" : remaining(b)))
                         .font(.system(size: 12)).foregroundStyle(.white.opacity(0.65))
-                    Text([b.health.map { "Pil sağlığı \(Fmt.percent($0))" }, b.cycles.map { "\($0) şarj döngüsü" }]
+                    Text([(monitor.batteryHealth ?? b.health).map { "Pil sağlığı \(Fmt.percent($0))" }, b.cycles.map { "\($0) şarj döngüsü" }]
                         .compactMap { $0 }.joined(separator: " · "))
                         .font(.system(size: 11)).foregroundStyle(.white.opacity(0.45)).lineLimit(1)
                 }

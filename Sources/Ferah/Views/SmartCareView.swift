@@ -9,6 +9,7 @@ struct SmartCareView: View {
     @State private var phase: Phase = .idle
     @State private var step = 0
     @State private var freed: Int64 = 0
+    @AppStorage("lastSmartCare") private var lastSmartCare: Double = 0
     private let module = Module.smartCare
 
     private let steps = ["Gereksiz dosyalar aranıyor", "Güvenlik denetleniyor", "Performans inceleniyor", "Uygulamalar denetleniyor"]
@@ -64,6 +65,7 @@ struct SmartCareView: View {
         freed = cleanup.lastFreed
         await Task.detached { Shell.sh("/usr/bin/qlmanage -r cache >/dev/null 2>&1") }.value
         cleanup.reset()
+        lastSmartCare = Date().timeIntervalSince1970
         phase = .done
     }
 

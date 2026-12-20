@@ -1,4 +1,6 @@
 import SwiftUI
+import AppKit
+import QuartzCore
 
 extension Color {
     init(hex: UInt32, opacity: Double = 1) {
@@ -97,38 +99,73 @@ struct ModuleBackground: View {
     }
 }
 
-/// Slowly drifting points of light.
-struct ParticleField: View {
+/// Slowly drifting points of light. Rendered by Core Animation's emitter on the render server,
+/// so the app itself does no per-frame work (a SwiftUI Canvas timeline cost ~25% CPU).
+struct ParticleField: NSViewRepresentable {
     var count = 60
 
-    private struct Dot { let x, y, r, speed, phase, alpha: Double }
-    private let dots: [Dot]
+    func makeNSView(context: Context) -> ParticleView { ParticleView(count: count) }
+    func updateNSView(_ view: ParticleView, context: Context) {}
+}
 
-    init(count: Int = 60) {
-        self.count = count
-        var g = SeededRandom(seed: 42)
-        dots = (0..<count).map { _ in
-            Dot(x: g.next(), y: g.next(), r: 0.6 + g.next() * 1.6, speed: 0.004 + g.next() * 0.012,
-                phase: g.next() * .pi * 2, alpha: 0.15 + g.next() * 0.45)
-        }
+final class ParticleView: NSView {
+    private let emitter = CAEmitterLayer()
+
+    init(count: Int) {
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer = CALayer()
+        layer?.masksToBounds = true
+
+        let cell = CAEmitterCell()
+        cell.contents = Self.dotImage
+        cell.lifetime = 24
+        cell.lifetimeRange = 10
+        cell.birthRate = Float(count) / 24
+        cell.velocity = 7
+        cell.velocityRange = 5
+        cell.emissionLongitude = .pi / 2
+        cell.emissionRange = .pi / 6
+        cell.scale = 0.16
+        cell.scaleRange = 0.12
+        cell.alphaRange = 0.5
+        cell.alphaSpeed = -0.025
+        cell.color = NSColor(white: 1, alpha: 0.75).cgColor
+
+        emitter.emitterShape = .rectangle
+        emitter.emitterMode = .surface
+        emitter.renderMode = .additive
+        emitter.emitterCells = [cell]
+        // Start as if it had been running for a while, so the sky is already full.
+        emitter.beginTime = CACurrentMediaTime() - 30
+        layer?.addSublayer(emitter)
     }
 
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 24)) { tl in
-            Canvas { ctx, size in
-                let t = tl.date.timeIntervalSinceReferenceDate
-                for d in dots {
-                    let y = (d.y - t * d.speed).truncatingRemainder(dividingBy: 1)
-                    let py = (y < 0 ? y + 1 : y) * size.height
-                    let px = d.x * size.width + sin(t * 0.3 + d.phase) * 6
-                    let a = d.alpha * (0.6 + 0.4 * sin(t * 1.2 + d.phase))
-                    ctx.fill(Path(ellipseIn: CGRect(x: px, y: py, width: d.r * 2, height: d.r * 2)),
-                             with: .color(.white.opacity(a)))
-                }
-            }
-        }
-        .allowsHitTesting(false)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        emitter.frame = bounds
+        emitter.emitterPosition = CGPoint(x: bounds.midX, y: bounds.midY)
+        emitter.emitterSize = bounds.size
+        CATransaction.commit()
     }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    private static let dotImage: CGImage? = {
+        let size = 16
+        guard let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let colors = [CGColor(gray: 1, alpha: 1), CGColor(gray: 1, alpha: 0)] as CFArray
+        let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: colors, locations: [0, 1])!
+        let c = CGPoint(x: size / 2, y: size / 2)
+        ctx.drawRadialGradient(gradient, startCenter: c, startRadius: 0, endCenter: c, endRadius: CGFloat(size) / 2, options: [])
+        return ctx.makeImage()
+    }()
 }
 
 struct SeededRandom {

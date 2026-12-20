@@ -49,6 +49,7 @@ final class SystemMonitor: ObservableObject {
     @Published private(set) var machineName = "Mac"
     @Published private(set) var chipName = ""
     @Published var speedTest: SpeedTestState = .idle
+    @Published private(set) var batteryHealth: Double?
 
     private var timer: Timer?
     private var users = 0
@@ -89,6 +90,12 @@ final class SystemMonitor: ObservableObject {
             Task.detached(priority: .utility) {
                 let d = Hardware.bluetoothDevices()
                 await MainActor.run { self.devices = d }
+            }
+        }
+        if full || tick % 60 == 0 {
+            Task.detached(priority: .utility) {
+                let h = Hardware.batteryMaximumCapacity()
+                await MainActor.run { self.batteryHealth = h }
             }
         }
         if machineName == "Mac" && (full || tick % 30 == 0) {

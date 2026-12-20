@@ -14,6 +14,13 @@ enum Fmt {
         return b <= 0 ? "0 KB" : f.string(fromByteCount: b)
     }
 
+    /// RAM sizes use binary units so 16 GB of memory reads as "16 GB", like Activity Monitor.
+    static func memory(_ b: Int64) -> String {
+        let f = ByteCountFormatter()
+        f.countStyle = .memory
+        return f.string(fromByteCount: max(0, b))
+    }
+
     static func percent(_ v: Double) -> String { "%\(Int((v * 100).rounded()))" }
 
     static func rate(_ bytesPerSecond: Double) -> String {

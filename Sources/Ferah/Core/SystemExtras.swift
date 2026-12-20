@@ -26,7 +26,7 @@ enum TempSensors {
         return c
     }()
 
-    /// Average of the CPU die sensors in °C, or nil when the sensors are unavailable.
+    /// Hottest CPU die sensor in °C, or nil when the sensors are unavailable.
     static func cpuTemperature() -> Double? {
         guard let client,
               let copyServices = sym("IOHIDEventSystemClientCopyServices", CopyServices.self),
@@ -44,10 +44,11 @@ enum TempSensors {
             let value = getFloat(event, Int32(kTemperature << 16))
             Unmanaged<AnyObject>.fromOpaque(event).release()
             guard value > 5, value < 130 else { continue }
-            if name.contains("tdie") || name.contains("tdev") { die.append(value) } else if name.hasPrefix("PMU") { other.append(value) }
+            if name.contains("tdie") { die.append(value) } else if name.contains("tdev") { other.append(value) }
         }
-        let pick = die.isEmpty ? other : die
-        return pick.isEmpty ? nil : pick.reduce(0, +) / Double(pick.count)
+        // The hottest die sensor tracks core load; averaging in the cooler SoC sensors hides it.
+        if let hottest = die.max() { return hottest }
+        return other.max()
     }
 }
 
@@ -80,6 +81,22 @@ enum Hardware {
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let hw = (root["SPHardwareDataType"] as? [[String: Any]])?.first else { return ("Mac", "") }
         return (hw["machine_name"] as? String ?? "Mac", hw["chip_type"] as? String ?? hw["cpu_type"] as? String ?? "")
+    }
+
+    /// The "Maximum Capacity" figure macOS shows in System Settings › Battery, as a fraction.
+    static func batteryMaximumCapacity() -> Double? {
+        let r = Shell.run("/usr/sbin/system_profiler", ["SPPowerDataType", "-json"])
+        guard let data = r.out.data(using: .utf8),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let items = root["SPPowerDataType"] as? [[String: Any]] else { return nil }
+        for item in items {
+            if let health = item["sppower_battery_health_info"] as? [String: Any],
+               let text = health["sppower_battery_health_maximum_capacity"] as? String,
+               let value = Double(text.filter(\.isNumber)) {
+                return value / 100
+            }
+        }
+        return nil
     }
 
     static func bluetoothDevices() -> [BluetoothDevice] {
