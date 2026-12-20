@@ -27,12 +27,13 @@ struct ApplicationsView: View {
 }
 
 struct ApplicationsResults: View {
-    enum Tab: Hashable { case uninstaller, updater, leftovers }
-    enum Sort: Hashable { case name, size }
+    enum Tab: String { case uninstaller, updater, leftovers }
+    enum Sort: String { case name, size }
     @EnvironmentObject var engine: AppsEngine
-    @State private var tab: Tab = .uninstaller
-    @State private var sort: Sort = .size
-    @State private var search = ""
+    // Kept per window so switching modules and coming back keeps the same tab, sort and search.
+    @SceneStorage("apps.tab") private var tab: Tab = .uninstaller
+    @SceneStorage("apps.sort") private var sort: Sort = .size
+    @SceneStorage("apps.search") private var search = ""
     @State private var confirmUninstall: AppInfo?
     private let tint = Module.applications.tint
 

@@ -35,10 +35,10 @@ struct PerformanceView: View {
 }
 
 struct PerformanceResults: View {
-    enum Tab: Hashable { case tasks, agents, heavy }
+    enum Tab: String { case tasks, agents, heavy }
     @EnvironmentObject var engine: PerformanceEngine
     @EnvironmentObject var monitor: SystemMonitor
-    @State private var tab: Tab = .tasks
+    @SceneStorage("performance.tab") private var tab: Tab = .tasks
     private let tint = Module.performance.tint
 
     var body: some View {
