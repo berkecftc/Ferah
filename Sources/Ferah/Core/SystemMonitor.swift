@@ -171,10 +171,11 @@ final class SystemMonitor: ObservableObject {
         if sysctlbyname("kern.memorystatus_vm_pressure_level", &level, &len, nil, 0) == 0 {
             memoryPressure = Int(level)
         }
-        var free: Int32 = 0
-        var flen = MemoryLayout<Int32>.size
-        if sysctlbyname("kern.memorystatus_level", &free, &flen, nil, 0) == 0 {
-            pressurePercent = max(0, min(1, Double(100 - free) / 100))
+        // Pressure as the share of RAM the system can't simply hand back: wired plus compressed memory.
+        let total = Double(ProcessInfo.processInfo.physicalMemory)
+        if total > 0 {
+            let held = Double(Int64(stats.wire_count) + Int64(stats.compressor_page_count)) * Double(page)
+            pressurePercent = max(0, min(1, held / total))
         }
         var swap = xsw_usage()
         var slen = MemoryLayout<xsw_usage>.size
