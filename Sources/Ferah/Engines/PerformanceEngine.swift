@@ -85,8 +85,8 @@ final class PerformanceEngine: ObservableObject {
                 out += adminTasks.map { ($0.title, r.ok) }
             }
             for t in chosen where !t.admin {
-                Shell.sh(t.command + " >/dev/null 2>&1")
-                out.append((t.title, true))
+                let r = Shell.sh(t.command + " >/dev/null 2>&1")
+                out.append((t.title, r.status == 0))
             }
             return out
         }.value

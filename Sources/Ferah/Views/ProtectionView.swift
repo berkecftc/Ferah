@@ -80,6 +80,9 @@ struct ProtectionResults: View {
                         Spacer()
                         PillButton(title: "Gizlilik izlerini temizle", tint: tint,
                                    disabled: engine.busy || !engine.privacy.contains(where: \.selected)) {
+                            guard Confirm.ask("Gizlilik izleri silinsin mi?",
+                                              "Seçilen geçmiş ve çerezler kalıcı olarak silinir; sitelerden çıkış yapılır. Bu işlem geri alınamaz.",
+                                              button: "Temizle") else { return }
                             Task { await engine.cleanPrivacy() }
                         }
                     }
@@ -129,7 +132,12 @@ struct ProtectionResults: View {
             }
             Spacer()
             GhostButton(title: "Göster", small: true) { NSWorkspace.shared.activateFileViewerSelecting([e.plist]) }
-            GhostButton(title: "Kaldır", icon: "trash", small: true) { Task { await engine.remove(e) } }
+            GhostButton(title: "Kaldır", icon: "trash", small: true) {
+                guard Confirm.ask("“\(e.displayName)” kaldırılsın mı?",
+                                  "Başlangıç öğesi durdurulur ve dosyası Çöp Kutusu'na taşınır.",
+                                  button: "Kaldır") else { return }
+                Task { await engine.remove(e) }
+            }
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color(hex: 0xFF8A65).opacity(0.08)))

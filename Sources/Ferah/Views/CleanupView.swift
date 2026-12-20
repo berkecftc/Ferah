@@ -74,6 +74,10 @@ struct CleanupResults: View {
             }
             Spacer()
             PillButton(title: "Temizle", tint: tint, disabled: engine.totalSelected == 0) {
+                let trash = engine.selectedTrashSize
+                if trash > 0, !Confirm.ask("Çöp Kutusu da boşaltılsın mı?",
+                                           "Seçimde Çöp Kutusu'ndaki \(Fmt.bytes(trash)) öğe de var. Bunlar kalıcı olarak silinir ve geri alınamaz.",
+                                           button: "Temizle") { return }
                 Task { await engine.clean() }
             }
         }

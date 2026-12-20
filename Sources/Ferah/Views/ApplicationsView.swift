@@ -79,7 +79,12 @@ struct ApplicationsResults: View {
                     Text("Uygulama ve \(engine.leftovers.filter(\.selected).count) destek dosyası").font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
                 }
                 Spacer()
-                GhostButton(title: "Sıfırla", icon: "arrow.counterclockwise") { Task { await engine.resetApp(app) } }
+                GhostButton(title: "Sıfırla", icon: "arrow.counterclockwise") {
+                    guard Confirm.ask("\(app.name) sıfırlansın mı?",
+                                      "Uygulama yerinde kalır; ayarları ve verileri Çöp Kutusu'na taşınır. Uygulamadaki oturumlarınız kapanabilir.",
+                                      button: "Sıfırla") else { return }
+                    Task { await engine.resetApp(app) }
+                }
                     .disabled(engine.busy || engine.leftovers.filter(\.selected).isEmpty)
                     .help("Uygulamayı bırakıp yalnızca ayar ve verilerini siler.")
                 PillButton(title: "Kaldır", tint: tint, disabled: engine.busy) { confirmUninstall = app }

@@ -88,7 +88,7 @@ enum LaunchItems {
     /// Enables or disables a launch item. Agents run in the user's GUI domain and need no password.
     static func setEnabled(_ entry: LaunchEntry, enabled: Bool) -> (ok: Bool, out: String) {
         if entry.scope == .daemon {
-            let target = "system/\(entry.label)"
+            let target = Shell.quote("system/\(entry.label)")
             let cmd = enabled
                 ? "/bin/launchctl enable \(target); /bin/launchctl bootstrap system \(Shell.quote(entry.plist.path)) || true"
                 : "/bin/launchctl bootout \(target) || true; /bin/launchctl disable \(target)"
@@ -114,7 +114,7 @@ enum LaunchItems {
         }
         let domain = entry.scope == .daemon ? "system" : "gui/\(uid)"
         let trash = FileOps.trashURL.path
-        let cmd = "/bin/launchctl bootout \(domain)/\(entry.label) || true; /bin/mv -f \(Shell.quote(entry.plist.path)) \(Shell.quote(trash + "/"))"
+        let cmd = "/bin/launchctl bootout \(Shell.quote("\(domain)/\(entry.label)")) || true; /bin/mv -f \(Shell.quote(entry.plist.path)) \(Shell.quote(trash + "/"))"
         return Shell.admin(cmd).ok
     }
 }
@@ -136,12 +136,14 @@ enum SecurityChecks {
         let fv = Shell.run("/usr/bin/fdesetup", ["status"]).out.lowercased()
         let fw = Shell.run("/usr/libexec/ApplicationFirewall/socketfilterfw", ["--getglobalstate"]).out.lowercased()
         let xp = (NSDictionary(contentsOfFile: "/Library/Apple/System/Library/CoreServices/XProtect.bundle/Contents/Info.plist")?["CFBundleShortVersionString"] as? String)
-        let su = Shell.run("/usr/bin/defaults", ["read", "/Library/Preferences/com.apple.SoftwareUpdate", "AutomaticCheckEnabled"]).out
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        // macOS only writes these keys once the user changes them; a missing key means the default (on).
+        let su = NSDictionary(contentsOfFile: "/Library/Preferences/com.apple.SoftwareUpdate.plist") as? [String: Any] ?? [:]
+        let suKeys = ["AutomaticCheckEnabled", "AutomaticDownload", "CriticalUpdateInstall"]
+        let suOn = !suKeys.contains { (su[$0] as? Bool) == false || (su[$0] as? Int) == 0 }
 
         let sipOn = sip.contains("enabled")
         let gkOn = gk.contains("enabled")
-        let fvOn = fv.contains("on")
+        let fvOn = fv.contains("filevault is on")
         let fwOn = fw.contains("enabled") || fw.contains("state = 1") || fw.contains("state = 2")
         return [
             SecurityCheck(id: "sip", title: "Sistem Bütünlüğü Koruması", ok: sipOn,
@@ -159,8 +161,8 @@ enum SecurityChecks {
             SecurityCheck(id: "xp", title: "XProtect", ok: xp != nil,
                           detail: xp.map { "Kötü amaçlı yazılım imzaları: sürüm \($0)" } ?? "Sürüm okunamadı.",
                           settingsURL: nil),
-            SecurityCheck(id: "su", title: "Otomatik güncellemeler", ok: su.isEmpty ? nil : su == "1",
-                          detail: su == "0" ? "Kapalı: güvenlik güncellemelerini kaçırabilirsiniz." : "macOS güncellemeleri denetleniyor.",
+            SecurityCheck(id: "su", title: "Otomatik güncellemeler", ok: suOn,
+                          detail: suOn ? "macOS güncellemeleri ve güvenlik yamaları otomatik alınıyor." : "Kapalı: güvenlik güncellemelerini kaçırabilirsiniz.",
                           settingsURL: "x-apple.systempreferences:com.apple.Software-Update-Settings.extension"),
         ]
     }

@@ -194,6 +194,14 @@ final class CleanupEngine: ObservableObject {
         if phase == .results || phase == .done { reset() }
     }
 
+    /// Selected items in the Trash category, which are deleted permanently.
+    var selectedTrashSize: Int64 { categories.first { $0.id == "trash" }?.selectedSize ?? 0 }
+
+    func setCategory(_ id: String, selected: Bool) {
+        guard let i = categories.firstIndex(where: { $0.id == id }) else { return }
+        for j in categories[i].items.indices { categories[i].items[j].selected = selected }
+    }
+
     func toggleCategory(_ id: String) {
         guard let i = categories.firstIndex(where: { $0.id == id }) else { return }
         let value = categories[i].checkState != .on

@@ -132,6 +132,8 @@ final class SmartCareSession: ObservableObject {
         phase = .scanning
         step = 0
         await cleanup.scan()
+        // One-click care never deletes anything permanently that the user may still want back.
+        cleanup.setCategory("trash", selected: false)
         step = 1
         await protection.scan()
         step = 2

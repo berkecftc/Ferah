@@ -606,3 +606,19 @@ extension View {
         background(WindowVisibilityReader(onChange: perform))
     }
 }
+
+// MARK: - Confirmation
+
+@MainActor
+enum Confirm {
+    /// Asks before an action that can't be undone or that signs the user out of something.
+    static func ask(_ title: String, _ message: String, button: String) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: button)
+        alert.addButton(withTitle: "Vazgeç")
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+}

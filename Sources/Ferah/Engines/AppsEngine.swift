@@ -67,7 +67,7 @@ enum AppCatalog {
         let plistURL = url.appendingPathComponent("Contents/Info.plist")
         guard let dict = NSDictionary(contentsOf: plistURL) as? [String: Any],
               let bid = dict["CFBundleIdentifier"] as? String else { return nil }
-        if bid.hasPrefix("com.apple.") { return nil }
+        if bid.hasPrefix("com.apple.") || bid == JunkDefs.ownID { return nil }
         let name = (dict["CFBundleDisplayName"] as? String) ?? (dict["CFBundleName"] as? String) ?? url.deletingPathExtension().lastPathComponent
         return AppInfo(url: url,
                        name: url.deletingPathExtension().lastPathComponent.isEmpty ? name : url.deletingPathExtension().lastPathComponent,
@@ -105,7 +105,7 @@ enum AppCatalog {
         for f in FileOps.children("\(lib)/Group Containers") where f.lastPathComponent.hasSuffix("." + b) || f.lastPathComponent.hasSuffix(b) {
             candidates.append((f.path, "Paylaşılan kapsayıcı"))
         }
-        for f in FileOps.children("\(lib)/LaunchAgents") where f.lastPathComponent.hasPrefix(b) {
+        for f in FileOps.children("\(lib)/LaunchAgents") where f.lastPathComponent.hasPrefix(b + ".") {
             candidates.append((f.path, "Başlangıç öğesi"))
         }
         var seen = Set<String>()
@@ -281,6 +281,7 @@ final class AppsEngine: ObservableObject {
         status = "Güncellemeler denetleniyor"
         await checkUpdates()
         progress = 1
+        if let id = selectedAppID, !apps.contains(where: { $0.id == id }) { selectedAppID = nil; leftovers = [] }
         if selectedAppID == nil, let top = apps.max(by: { ($0.size ?? 0) < ($1.size ?? 0) }) { await select(top.id) }
         phase = .results
     }
@@ -328,7 +329,7 @@ final class AppsEngine: ObservableObject {
             message = "\(app.name) kaldırıldı. \(Fmt.bytes(freed)) Çöp Kutusu'na taşındı."
             selectedAppID = nil
             leftovers = []
-            if let next = apps.first { await select(next.id) }
+            if let next = apps.max(by: { ($0.size ?? 0) < ($1.size ?? 0) }) { await select(next.id) }
         } else {
             message = "\(app.name) tamamen kaldırılamadı. Yönetici izni gerekebilir."
         }

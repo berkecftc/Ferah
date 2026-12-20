@@ -63,14 +63,29 @@ final class RealtimeGuard: ObservableObject {
         }
     }
 
+    /// Last event time per item. An app that is still being copied or updated has no valid
+    /// signature yet, so an item is checked only after it has been quiet for a few seconds.
+    private var pending: [String: Date] = [:]
+    private static let settle: TimeInterval = 3
+
     private func handle(_ paths: [String]) {
-        var seen = Set<String>()
         for p in paths {
             // Events inside a bundle collapse to the bundle itself.
             var target = p
             if let r = p.range(of: ".app/") { target = String(p[..<r.lowerBound]) + ".app" }
-            guard seen.insert(target).inserted, FileManager.default.fileExists(atPath: target) else { continue }
-            inspect(target)
+            let isNew = pending[target] == nil
+            pending[target] = Date()
+            if isNew { schedule(target, after: Self.settle) }
+        }
+    }
+
+    private func schedule(_ target: String, after delay: TimeInterval) {
+        queue.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self, let last = self.pending[target] else { return }
+            let quiet = Date().timeIntervalSince(last)
+            if quiet < Self.settle { self.schedule(target, after: Self.settle - quiet); return }
+            self.pending[target] = nil
+            if FileManager.default.fileExists(atPath: target) { self.inspect(target) }
         }
     }
 
