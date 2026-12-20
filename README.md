@@ -19,10 +19,10 @@ Ferah, SwiftUI ile yazılmış, açık kaynaklı bir macOS bakım aracıdır. Ge
 ## Güvenlik ilkeleri
 
 - Yalnızca yeniden oluşturulabilen veriler (önbellekler, günlükler) doğrudan silinir.
-- Kişisel dosyalar, uygulamalar ve artıklar her zaman **Çöp Kutusu'na** taşınır; geri alınabilir.
+- Kişisel dosyalar, uygulamalar ve kalıntılar her zaman **Çöp Kutusu'na** taşınır; geri alınabilir.
 - Çöp Kutusu'nu boşaltmadan önce onay istenir.
 - Yönetici gerektiren işlemler macOS'un standart parola penceresiyle yapılır.
-- Hiçbir veri cihazın dışına gönderilmez. Tek ağ isteği, uygulamaların kendi güncelleme akışlarının okunmasıdır.
+- Hiçbir kişisel veri dışarı gönderilmez. Ağ yalnızca uygulama güncellemelerini kontrol etmek ve isteğe bağlı hız testi (macOS networkQuality) için kullanılır.
 
 ## Derleme
 
