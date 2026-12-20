@@ -17,6 +17,7 @@ final class AppModel: ObservableObject {
     let lens = SpaceLensEngine()
     let monitor = SystemMonitor()
     let guardian = RealtimeGuard()
+    lazy var smartCare = SmartCareSession(cleanup: cleanup, protection: protection, performance: performance, apps: apps)
 
     init() {
         if UserDefaults.standard.object(forKey: "realtimeProtection") as? Bool ?? true { guardian.start() }
@@ -35,6 +36,7 @@ extension View {
             .environmentObject(model.lens)
             .environmentObject(model.monitor)
             .environmentObject(model.guardian)
+            .environmentObject(model.smartCare)
     }
 }
 
