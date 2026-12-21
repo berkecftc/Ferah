@@ -379,7 +379,7 @@ struct MenuBarView: View {
             Spacer()
             FooterIcon(symbol: "hand.wave", help: "Silme modu") { WipeMode.start() }
             Menu {
-                Button("Ayarlar…") { NSApp.activate(ignoringOtherApps: true); openSettings() }
+                Button("Ayarlar…") { DockPresence.show(); NSApp.activate(ignoringOtherApps: true); openSettings() }
                 Button(guardian.running ? "Canlı korumayı kapat" : "Canlı korumayı aç") {
                     if guardian.running { guardian.stop() } else { guardian.start() }
                     UserDefaults.standard.set(guardian.running, forKey: "realtimeProtection")
@@ -403,6 +403,7 @@ struct MenuBarView: View {
 
     private func openMain(_ module: Module?) {
         if let module { model.selection = module }
+        DockPresence.show()
         openWindow(id: "main")
         NSApp.activate(ignoringOtherApps: true)
     }

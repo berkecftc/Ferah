@@ -2,6 +2,8 @@ import SwiftUI
 import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) { DockPresence.start() }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { DockPresence.reopen() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }
 
@@ -50,6 +52,7 @@ struct FerahApp: App {
         Window("Ferah", id: "main") {
             MainView()
                 .injectEngines(model)
+                .modifier(WindowOpenerCapture())
                 .frame(minWidth: 1020, minHeight: 680)
                 .preferredColorScheme(.dark)
         }
@@ -70,7 +73,7 @@ struct FerahApp: App {
                 .injectEngines(model)
                 .preferredColorScheme(.dark)
         } label: {
-            Image(systemName: "wind")
+            MenuBarIcon()
         }
         .menuBarExtraStyle(.window)
 
