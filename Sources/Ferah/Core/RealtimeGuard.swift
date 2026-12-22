@@ -23,7 +23,8 @@ final class RealtimeGuard: ObservableObject {
     private static let launchDirs = [
         FileOps.url("~/Library/LaunchAgents").path, "/Library/LaunchAgents", "/Library/LaunchDaemons",
     ]
-    private static let appDirs = ["/Applications", FileOps.url("~/Applications").path, FileOps.url("~/Downloads").path]
+    private static let downloads = FileOps.url("~/Downloads").path
+    private static let appDirs = ["/Applications", FileOps.url("~/Applications").path, downloads]
 
     func start() {
         guard stream == nil else { return }
@@ -85,6 +86,8 @@ final class RealtimeGuard: ObservableObject {
             let quiet = Date().timeIntervalSince(last)
             if quiet < Self.settle { self.schedule(target, after: Self.settle - quiet); return }
             self.pending[target] = nil
+            // Looking into Downloads without Full Disk Access would bring up a macOS question.
+            if target.hasPrefix(Self.downloads), !Access.fullDisk { return }
             if FileManager.default.fileExists(atPath: target) { self.inspect(target) }
         }
     }

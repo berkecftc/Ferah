@@ -100,12 +100,14 @@ enum FileOps {
     }
 
     static func children(of url: URL, hidden: Bool = true) -> [URL] {
-        (try? fm.contentsOfDirectory(at: url, includingPropertiesForKeys: nil,
-                                     options: hidden ? [] : [.skipsHiddenFiles])) ?? []
+        if Access.isSkipped(url) { return [] }
+        return (try? fm.contentsOfDirectory(at: url, includingPropertiesForKeys: nil,
+                                            options: hidden ? [] : [.skipsHiddenFiles])) ?? []
     }
 
     /// Allocated size on disk, recursive for directories. Symbolic links count as zero.
     static func size(of url: URL, cancel: CancelFlag? = nil) -> Int64 {
+        if Access.isSkipped(url) { return 0 }
         let keys: Set<URLResourceKey> = [.totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .isDirectoryKey, .isSymbolicLinkKey]
         guard let rv = try? url.resourceValues(forKeys: keys) else { return 0 }
         if rv.isSymbolicLink == true { return 0 }
@@ -116,8 +118,10 @@ enum FileOps {
                                      errorHandler: { _, _ in true }) else { return 0 }
         var total: Int64 = 0
         var n = 0
+        let skipAppData = !Access.fullDisk
         for case let f as URL in en {
             n += 1
+            if skipAppData, f.lastPathComponent.hasSuffix("Containers"), Access.isAppData(f.path) { en.skipDescendants(); continue }
             if n % 2000 == 0, cancel?.isCancelled == true { break }
             if let v = try? f.resourceValues(forKeys: Set(fileKeys)), v.isRegularFile == true {
                 total += Int64(v.totalFileAllocatedSize ?? v.fileAllocatedSize ?? 0)

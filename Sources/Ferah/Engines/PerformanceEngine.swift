@@ -24,7 +24,7 @@ enum MaintenanceTasks {
                             icon: "eye", admin: false, command: "/usr/bin/qlmanage -r cache; /usr/bin/qlmanage -r", recommended: true),
             MaintenanceTask(id: "ls", title: "“Birlikte Aç” menüsünü onar", detail: "Launch Services veritabanını yeniden oluşturarak yinelenen girdileri kaldırır.",
                             icon: "arrow.triangle.2.circlepath", admin: false,
-                            command: "\(lsregister) -r -domain local -domain system -domain user", recommended: false),
+                            command: "\(lsregister) -r -domain local -domain system -domain user", recommended: true),
             MaintenanceTask(id: "spotlight", title: "Spotlight dizinini yeniden oluştur", detail: "Arama sonuçları eksik ya da hatalıysa dizini baştan oluşturur. Biraz zaman alır.",
                             icon: "magnifyingglass", admin: true, command: "/usr/bin/mdutil -E /", recommended: false),
             MaintenanceTask(id: "dock", title: "Dock ve Finder'ı yeniden başlat", detail: "Takılan Dock, Finder ve masaüstü simgelerini tazeler.",
@@ -32,7 +32,7 @@ enum MaintenanceTasks {
         ]
         if FileManager.default.fileExists(atPath: "/usr/sbin/periodic") {
             t.append(MaintenanceTask(id: "periodic", title: "Bakım betiklerini çalıştır", detail: "macOS'un günlük, haftalık ve aylık bakım betiklerini hemen çalıştırır.",
-                                     icon: "calendar.badge.clock", admin: true, command: "/usr/sbin/periodic daily weekly monthly", recommended: false))
+                                     icon: "calendar.badge.clock", admin: true, command: "/usr/sbin/periodic daily weekly monthly", recommended: true))
         }
         if FileManager.default.fileExists(atPath: "/usr/bin/atsutil") {
             t.append(MaintenanceTask(id: "fonts", title: "Yazı tipi önbelleğini temizle", detail: "Bozuk görünen yazı tipleri ve yazı tipi uyarıları için.",

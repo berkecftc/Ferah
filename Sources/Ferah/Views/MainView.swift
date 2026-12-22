@@ -3,6 +3,7 @@ import AppKit
 
 struct MainView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var access: AccessModel
 
     var body: some View {
         ZStack {
@@ -20,6 +21,7 @@ struct MainView: View {
         }
         .background(Color.ferahBase)
         .ignoresSafeArea()
+        .sheet(isPresented: $access.showGuide, onDismiss: access.guideClosed) { AccessGuide().environmentObject(access) }
     }
 
     @ViewBuilder private var content: some View {
@@ -70,6 +72,8 @@ struct Sidebar: View {
             }
 
             Spacer()
+
+            AccessCard()
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {

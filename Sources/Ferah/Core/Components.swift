@@ -621,4 +621,22 @@ enum Confirm {
         alert.addButton(withTitle: "Vazgeç")
         return alert.runModal() == .alertFirstButtonReturn
     }
+
+    enum TrashChoice { case empty, keep, cancel }
+
+    /// Emptying the Trash can't be undone, so no key confirms it by accident.
+    static func emptyTrash(size: Int64) -> TrashChoice {
+        let alert = NSAlert()
+        alert.messageText = "Çöp Kutusu da boşaltılsın mı?"
+        alert.informativeText = "Çöp Kutusu'ndaki \(Fmt.bytes(size)) dosya kalıcı olarak silinir ve geri alınamaz."
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: "Boşalt ve başlat").keyEquivalent = ""
+        alert.addButton(withTitle: "Boşaltmadan başlat")
+        alert.addButton(withTitle: "Vazgeç").keyEquivalent = "\u{1b}"
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: return .empty
+        case .alertSecondButtonReturn: return .keep
+        default: return .cancel
+        }
+    }
 }

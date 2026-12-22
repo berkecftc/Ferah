@@ -6,6 +6,7 @@ struct SettingsView: View {
     @AppStorage("largeFileMB") private var largeFileMB = 50
     @AppStorage("realtimeProtection") private var realtime = true
     @EnvironmentObject var guardian: RealtimeGuard
+    @EnvironmentObject var access: AccessModel
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
@@ -31,11 +32,10 @@ struct SettingsView: View {
                 Stepper("Büyük dosya eşiği: \(largeFileMB) MB", value: $largeFileMB, in: 10...2000, step: 10)
             }
             Section("İzinler") {
-                Text("Mail ekleri, Çöp Kutusu boyutu ve tarayıcı verileri gibi korunan konumları tarayabilmesi için Ferah'a Tam Disk Erişimi verin.")
+                LabeledContent("Tam Disk Erişimi", value: access.granted ? "Verildi" : "Verilmedi")
+                Text("Bu izni bir kez verdiğinizde macOS klasörler için ayrı ayrı izin sormaz. İzin yokken Ferah korunan klasörleri atlar.")
                     .font(.callout).foregroundStyle(.secondary)
-                Button("Tam Disk Erişimi ayarlarını aç") {
-                    NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
-                }
+                Button("Tam Disk Erişimi ayarlarını aç") { Access.openSettings() }
             }
             Section("Hakkında") {
                 LabeledContent("Sürüm", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")

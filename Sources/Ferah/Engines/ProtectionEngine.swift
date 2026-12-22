@@ -19,6 +19,12 @@ struct LaunchEntry: Identifiable, Hashable, Sendable {
     var running = false
     var id: String { plist.path }
 
+    /// Starts a program that is no longer on this Mac. A path on another disk may only be unplugged.
+    var isDeadEntry: Bool {
+        guard signature == .missing, let program else { return false }
+        return program.hasPrefix("/") && !program.hasPrefix("/Volumes/")
+    }
+
     static func == (a: LaunchEntry, b: LaunchEntry) -> Bool { a.id == b.id && a.disabled == b.disabled && a.signature == b.signature }
     func hash(into h: inout Hasher) { h.combine(id) }
 
@@ -112,10 +118,14 @@ enum LaunchItems {
             _ = Shell.run("/bin/launchctl", ["bootout", "gui/\(uid)/\(entry.label)"])
             return (try? FileManager.default.trashItem(at: entry.plist, resultingItemURL: nil)) != nil
         }
+        return Shell.admin(removeCommand(entry)).ok
+    }
+
+    /// The same for an item outside the user's own folder; has to run as root.
+    static func removeCommand(_ entry: LaunchEntry) -> String {
         let domain = entry.scope == .daemon ? "system" : "gui/\(uid)"
         let trash = FileOps.trashURL.path
-        let cmd = "/bin/launchctl bootout \(Shell.quote("\(domain)/\(entry.label)")) || true; /bin/mv -f \(Shell.quote(entry.plist.path)) \(Shell.quote(trash + "/"))"
-        return Shell.admin(cmd).ok
+        return "/bin/launchctl bootout \(Shell.quote("\(domain)/\(entry.label)")) || true; /bin/mv -f \(Shell.quote(entry.plist.path)) \(Shell.quote(trash + "/"))"
     }
 }
 
@@ -285,6 +295,13 @@ final class ProtectionEngine: ObservableObject {
         progress = 1
         lastScan = Date()
         phase = .results
+    }
+
+    /// Reads settings and startup items again without leaving the results.
+    func refresh() async {
+        checks = await Task.detached { SecurityChecks.run() }.value
+        launchEntries = await Task.detached { LaunchItems.scan(verify: true) }.value
+        privacy = await Task.detached { PrivacyItems.scan() }.value
     }
 
     func isAppRunning(_ bundleID: String?) -> Bool {

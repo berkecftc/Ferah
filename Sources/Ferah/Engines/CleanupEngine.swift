@@ -6,6 +6,8 @@ struct JunkItem: Identifiable, Hashable, Sendable {
     let url: URL
     let size: Int64
     var selected: Bool
+    /// Safe to remove without looking; unknown folders are listed but not suggested.
+    let suggested: Bool
     var name: String { url.lastPathComponent }
 }
 
@@ -26,6 +28,11 @@ struct JunkCategory: Identifiable {
     var id: String { def.id }
     var total: Int64 { items.reduce(0) { $0 + $1.size } }
     var selectedSize: Int64 { items.lazy.filter(\.selected).reduce(0) { $0 + $1.size } }
+    /// What selecting the category with `CleanupEngine.selectSuggested` would remove.
+    var suggestedSize: Int64 {
+        let sum = items.lazy.filter(\.suggested).reduce(0) { $0 + $1.size }
+        return sum > 0 ? sum : total
+    }
     var checkState: CheckState {
         let n = items.lazy.filter(\.selected).count
         return n == 0 ? .off : (n == items.count ? .on : .mixed)
@@ -94,6 +101,8 @@ enum JunkDefs {
         JunkDef(id: "installers", title: "Kurulum dosyaları",
                 subtitle: "İndirilenler ve Masaüstü'ndeki kullanılmış .dmg, .pkg, .iso ve .xip dosyaları.",
                 icon: "externaldrive.badge.checkmark", defaultOn: false, permanent: false) {
+            // Without the permission macOS would ask separately for each of these folders.
+            guard Access.fullDisk else { return [] }
             let exts: Set<String> = ["dmg", "pkg", "iso", "xip", "mpkg"]
             return (FileOps.children("~/Downloads", hidden: false) + FileOps.children("~/Desktop", hidden: false))
                 .filter { exts.contains($0.pathExtension.lowercased()) }
@@ -130,7 +139,7 @@ enum JunkDefs {
             if url.deletingLastPathComponent().path == dotCache {
                 on = on && knownDotCaches.contains(url.lastPathComponent)
             }
-            return s > 0 ? JunkItem(url: url, size: s, selected: on) : nil
+            return s > 0 ? JunkItem(url: url, size: s, selected: on, suggested: on) : nil
         }
         .sorted { $0.size > $1.size }
     }
@@ -200,6 +209,13 @@ final class CleanupEngine: ObservableObject {
     func setCategory(_ id: String, selected: Bool) {
         guard let i = categories.firstIndex(where: { $0.id == id }) else { return }
         for j in categories[i].items.indices { categories[i].items[j].selected = selected }
+    }
+
+    /// Selects what Ferah would select itself, or everything in a category that is off by default.
+    func selectSuggested(_ id: String) {
+        guard let i = categories.firstIndex(where: { $0.id == id }) else { return }
+        let any = categories[i].items.contains(where: \.suggested)
+        for j in categories[i].items.indices { categories[i].items[j].selected = !any || categories[i].items[j].suggested }
     }
 
     func toggleCategory(_ id: String) {

@@ -19,10 +19,14 @@ final class AppModel: ObservableObject {
     let lens = SpaceLensEngine()
     let monitor = SystemMonitor()
     let guardian = RealtimeGuard()
+    let access = AccessModel()
     lazy var smartCare = SmartCareSession(cleanup: cleanup, protection: protection, performance: performance, apps: apps)
 
     init() {
         if UserDefaults.standard.object(forKey: "realtimeProtection") as? Bool ?? true { guardian.start() }
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FERAH_REHEARSE"] != nil { smartCare.rehearse() }
+        #endif
     }
 }
 
@@ -38,6 +42,7 @@ extension View {
             .environmentObject(model.lens)
             .environmentObject(model.monitor)
             .environmentObject(model.guardian)
+            .environmentObject(model.access)
             .environmentObject(model.smartCare)
     }
 }

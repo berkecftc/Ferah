@@ -24,10 +24,19 @@ Mac'te yer kaplayan önbellekler, geliştirici araçlarının artıkları, silin
 
 ### ✨ Akıllı Bakım
 
-Temizlik, koruma, performans ve uygulama denetimlerini tek bir taramada birleştirir. Bir karta tıklayınca ayrıntılara geçersin, geri döndüğünde sonuçlar seni bekler. **Çalıştır** yalnızca güvenle yapılabilecek adımları uygular; Çöp Kutusu'na dokunmaz.
+Önce Mac'ini tarar ve ne yapacağını sade bir dille listeler. Başlattığında Temizlik, Koruma ve Performans adımlarını sırayla yapar; o an hangi adımda olduğunu, ne işe yaradığını ve sonucunu canlı gösterir.
 
 <div align="center">
-<img src="docs/smartcare.png" width="820" alt="Akıllı Bakım sonuçları: 38,2 GB gereksiz dosya, 5 güvenlik konusu, 3 bakım görevi ve 2 uygulama güncellemesi">
+<img src="docs/smartcare.gif" width="780" alt="Akıllı Bakım çalışıyor: her adımın adı, açıklaması ve sonucu canlı gösteriliyor">
+</div>
+
+- İstemediğin adımın işaretini kaldırırsın; geri alınamayan ya da yan etkisi olan adımlar seçilmeden gelir
+- Yönetici izni isteyen adımların hepsi için **parola bir kez** sorulur
+- Çöp Kutusu boşaltılmadan önce ayrıca onay istenir
+- Sonunda neyin yapıldığını, neyin sana kaldığını özetler
+
+<div align="center">
+<img src="docs/smartcare.png" width="820" alt="Bakım planı: temizlik, koruma ve performans adımları açıklamalarıyla listeleniyor">
 </div>
 
 ### 🧹 Temizlik
@@ -111,7 +120,7 @@ cd Ferah
 
 `build.sh` simgeyi üretir, evrensel (Apple silikon + Intel) uygulamayı derler ve `/Applications/Ferah.app` olarak kurar. Yalnızca derlemek için `--install` olmadan çalıştır; uygulama `build/Ferah.app` altında oluşur.
 
-Çöp Kutusu, Mail ekleri ve tarayıcı verileri gibi korunan konumların taranabilmesi için **Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi** bölümünden Ferah'a izin ver.
+Çöp Kutusu, Mail ekleri ve tarayıcı verileri gibi korunan konumların taranabilmesi için **Sistem Ayarları › Gizlilik ve Güvenlik › Tam Disk Erişimi** bölümünden Ferah'a izin ver. Bu izni bir kez vermen yeter; macOS klasörler için ayrı ayrı sormaz. İzin yokken Ferah korunan klasörleri atlar. Uygulamayı yeniden derlersen macOS onu yeni bir uygulama sayar ve izni bir kez daha vermen gerekir.
 
 ## Proje yapısı
 
