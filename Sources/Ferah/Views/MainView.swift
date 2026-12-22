@@ -33,6 +33,7 @@ struct MainView: View {
         case .applications: ApplicationsView()
         case .clutter: ClutterView()
         case .spaceLens: SpaceLensView()
+        case .wipe: WipeModeView()
         }
     }
 }
@@ -59,19 +60,23 @@ struct Sidebar: View {
             .padding(.top, 50)
             .padding(.bottom, 18)
 
-            ForEach(Module.allCases) { m in
-                if let section = m.section {
-                    Text(section)
-                        .font(.system(size: 10, weight: .bold)).kerning(1.2)
-                        .foregroundStyle(.white.opacity(0.38))
-                        .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 4)
-                }
-                SidebarRow(module: m, selected: model.selection == m, badge: badge(for: m)) {
-                    model.selection = m
+            // Scrolls when a short window can't fit every module.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Module.allCases) { m in
+                        if let section = m.section {
+                            Text(section)
+                                .font(.system(size: 10, weight: .bold)).kerning(1.2)
+                                .foregroundStyle(.white.opacity(0.38))
+                                .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 4)
+                        }
+                        SidebarRow(module: m, selected: model.selection == m, badge: badge(for: m)) {
+                            model.selection = m
+                        }
+                    }
                 }
             }
-
-            Spacer()
+            .scrollIndicators(.never)
 
             AccessCard()
 

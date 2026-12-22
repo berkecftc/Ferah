@@ -94,7 +94,7 @@ Mac'inin durumunu tek bakışta gösterir:
 - **İşlemci:** yük ve performans çekirdeklerinin sıcaklığı
 - **Wi-Fi:** anlık indirme/yükleme hızı ve hız testi
 - **Bağlı cihazlar** ve **günün önerisi**
-- Ekranı ve klavyeyi kilitleyen **silme modu**
+- Ekranı karartıp klavyeyi kilitleyen **silme modu** (uygulamanın yan menüsünde de var)
 
 Panel kapalıyken hiçbir ölçüm yapılmaz; Ferah boştayken işlemci kullanmaz.
 

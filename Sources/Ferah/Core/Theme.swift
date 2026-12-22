@@ -20,7 +20,7 @@ enum Phase: Equatable {
 }
 
 enum Module: String, CaseIterable, Identifiable {
-    case smartCare, cleanup, protection, performance, applications, clutter, spaceLens
+    case smartCare, cleanup, protection, performance, applications, clutter, spaceLens, wipe
 
     var id: String { rawValue }
 
@@ -33,6 +33,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .applications: return "Uygulamalar"
         case .clutter: return "Dosyalarım"
         case .spaceLens: return "Disk Haritası"
+        case .wipe: return "Silme Modu"
         }
     }
 
@@ -45,6 +46,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .applications: return "square.stack.3d.up"
         case .clutter: return "doc.on.doc"
         case .spaceLens: return "square.grid.3x3.square"
+        case .wipe: return "hand.wave"
         }
     }
 
@@ -57,6 +59,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .applications: return Color(hex: 0xA48BFF)
         case .clutter: return Color(hex: 0xFF8BA7)
         case .spaceLens: return Color(hex: 0x3FD9E8)
+        case .wipe: return Color(hex: 0x9DB8FF)
         }
     }
 
@@ -69,6 +72,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .applications: return [Color(hex: 0x2F4FA8), Color(hex: 0x2A2D80), Color(hex: 0x14133E)]
         case .clutter: return [Color(hex: 0x8A3256), Color(hex: 0x5A2046), Color(hex: 0x240F22)]
         case .spaceLens: return [Color(hex: 0x0C6A7C), Color(hex: 0x0F4566), Color(hex: 0x081F33)]
+        case .wipe: return [Color(hex: 0x33508C), Color(hex: 0x24325F), Color(hex: 0x0E1530)]
         }
     }
 
@@ -77,6 +81,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .smartCare: return nil
         case .cleanup: return "BAKIM"
         case .applications: return "DÜZEN"
+        case .wipe: return "ARAÇLAR"
         default: return nil
         }
     }
